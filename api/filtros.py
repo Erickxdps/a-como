@@ -1,0 +1,69 @@
+from datetime import datetime
+
+import django_filters as filtros
+from django.core.exceptions import ValidationError
+from django.forms import CharField
+
+from precios.models import Precio, PrecioMayorista, PrecioPublicado
+
+
+class CampoMes(CharField):
+    """Acepta 2026-10 y lo vuelve el primer dia de ese mes."""
+
+    def clean(self, value):
+        texto = super().clean(value)
+        if not texto:
+            return None
+        try:
+            if len(texto) != 7:
+                raise ValueError
+            return datetime.strptime(texto, "%Y-%m").date()
+        except ValueError:
+            raise ValidationError("Escribe el mes como 2026-10.") from None
+
+
+class FiltroMes(filtros.Filter):
+    field_class = CampoMes
+
+
+class FiltroPrecios(filtros.FilterSet):
+    producto = filtros.CharFilter("producto__slug", label="Producto, por ejemplo pollo")
+    ciudad = filtros.CharFilter("ciudad__slug", label="Ciudad, por ejemplo la-paz")
+    desde = FiltroMes("mes", "gte", label="Primer mes, como 2020-01")
+    hasta = FiltroMes("mes", "lte", label="Último mes, como 2026-10")
+
+    class Meta:
+        model = PrecioPublicado
+        fields = []
+
+
+class FiltroCalidad(filtros.FilterSet):
+    producto = filtros.CharFilter("serie__producto__slug")
+    ciudad = filtros.CharFilter("serie__ciudad__slug")
+    estado = filtros.ChoiceFilter(choices=[c for c in Precio.Estado.choices if c[0] != "ok"])
+    motivo = filtros.CharFilter("motivo")
+
+    class Meta:
+        model = Precio
+        fields = []
+
+
+class FiltroMayorista(filtros.FilterSet):
+    producto = filtros.CharFilter("producto__slug", label="Producto, por ejemplo arroz-de-segunda")
+    ciudad = filtros.CharFilter("ciudad__slug", label="Ciudad, por ejemplo el-alto")
+    periodo = filtros.ChoiceFilter(choices=PrecioMayorista.Periodo.choices, label="dia, o mes para el promedio")
+    desde = filtros.DateFilter("fecha", "gte", label="Fecha, como 2026-12-01")
+    hasta = filtros.DateFilter("fecha", "lte", label="Fecha, como 2026-12-18")
+    apartados = filtros.BooleanFilter("motivo", method="ver_apartados", label="true para ver solo lo que se apartó")
+
+    class Meta:
+        model = PrecioMayorista
+        fields = []
+
+    def filter_queryset(self, queryset):
+        apartados = self.form.cleaned_data.get("apartados")
+        queryset = queryset.exclude(motivo="") if apartados else queryset.filter(motivo="")
+        return super().filter_queryset(queryset)
+
+    def ver_apartados(self, queryset, name, value):
+        return queryset  # ya se resolvio arriba, porque sin el filtro tambien hay que ocultarlos

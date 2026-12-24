@@ -1,0 +1,11 @@
+.venv/
+.postgres/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+estaticos/
+sitio/
+*.log

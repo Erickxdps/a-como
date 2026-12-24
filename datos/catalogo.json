@@ -1,0 +1,53 @@
+{
+  "ciudades": [
+    {"slug": "la-paz", "nombre": "La Paz", "departamento": "La Paz", "lat": "-16.5", "lon": "-68.15", "pma": "La Paz City", "siip": "La Paz"},
+    {"slug": "el-alto", "nombre": "El Alto", "departamento": "La Paz", "lat": "-16.5047", "lon": "-68.1633", "pma": null, "siip": "El Alto"},
+    {"slug": "cochabamba", "nombre": "Cochabamba", "departamento": "Cochabamba", "pma": "Cochabamba City", "siip": "Cochabamba", "lat": "-17.39", "lon": "-66.16"},
+    {"slug": "santa-cruz", "nombre": "Santa Cruz", "departamento": "Santa Cruz", "pma": "Santa Cruz City", "siip": "Santa Cruz", "lat": "-17.81", "lon": "-63.16"},
+    {"slug": "oruro", "nombre": "Oruro", "departamento": "Oruro", "pma": "Oruro City", "siip": "Oruro", "lat": "-17.98", "lon": "-67.15"},
+    {"slug": "potosi", "nombre": "Potosí", "departamento": "Potosí", "pma": "Potosi", "siip": "Potosí", "lat": "-19.58", "lon": "-65.75"},
+    {"slug": "sucre", "nombre": "Sucre", "departamento": "Chuquisaca", "pma": "Sucre", "siip": "Chuquisaca", "lat": "-19.04", "lon": "-65.26"},
+    {"slug": "tarija", "nombre": "Tarija", "departamento": "Tarija", "pma": "Tarija City", "siip": "Tarija", "lat": "-21.52", "lon": "-64.75"},
+    {"slug": "trinidad", "nombre": "Trinidad", "departamento": "Beni", "pma": "Trinidad", "siip": "Beni", "lat": "-14.84", "lon": "-64.9"},
+    {"slug": "cobija", "nombre": "Cobija", "departamento": "Pando", "pma": "Cobija", "siip": "Pando", "lat": "-11.78", "lon": "-67.9"}
+  ],
+  "pma": {
+    "fuente": {"slug": "pma", "nombre": "Base de precios del Programa Mundial de Alimentos", "url": "https://data.humdata.org/dataset/wfp-food-prices-for-bolivia-plurinational-state-of", "licencia": "CC BY-IGO", "atribucion": "WFP Price Database, con datos del INE, del Observatorio Agroambiental y Productivo y de FAO GIEWS"},
+    "productos": [
+      {"slug": "pollo", "nombre": "Pollo entero", "categoria": "Carnes y huevos", "unidad": "kg", "fuente": ["Meat (chicken, whole)"]},
+      {"slug": "carne-de-res", "nombre": "Carne de res con hueso", "categoria": "Carnes y huevos", "unidad": "kg", "fuente": ["Meat (beef, chops with bones)"]},
+      {"slug": "huevo", "nombre": "Huevo", "categoria": "Carnes y huevos", "unidad": "unidad", "fuente": ["Eggs"]},
+      {"slug": "leche", "nombre": "Leche fresca", "categoria": "Lácteos", "unidad": "l", "nota": "Leche sin pasteurizar.", "fuente": ["Milk (non-pasteurized)"]},
+      {"slug": "pan", "nombre": "Pan", "categoria": "Harinas, pan y fideo", "unidad": "unidad", "nota": "La fuente no indica el peso del pan.", "fuente": ["Bread (wheat)"]},
+      {"slug": "harina", "nombre": "Harina de trigo", "categoria": "Harinas, pan y fideo", "unidad": "kg", "fuente": ["Wheat flour"]},
+      {"slug": "fideo", "nombre": "Fideo corto", "categoria": "Harinas, pan y fideo", "unidad": "kg", "fuente": ["Noodles (short)"]},
+      {"slug": "azucar", "nombre": "Azúcar", "categoria": "Abarrotes", "unidad": "kg", "fuente": ["Sugar"]},
+      {"slug": "papa-imilla", "nombre": "Papa imilla", "categoria": "Papa y granos", "unidad": "kg", "fuente": ["Potatoes (Irish, imilla)"]},
+      {"slug": "papa-holandesa", "nombre": "Papa holandesa", "categoria": "Papa y granos", "unidad": "kg", "fuente": ["Potatoes (Dutch)"]},
+      {"slug": "maiz", "nombre": "Maíz amarillo", "categoria": "Papa y granos", "unidad": "kg", "fuente": ["Maize (yellow)"]},
+      {"slug": "arroz-grano-de-oro", "nombre": "Arroz grano de oro", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (Grano de Oro)"]},
+      {"slug": "arroz-carolina-primera", "nombre": "Arroz carolina de primera", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (carolina, 1st)"]},
+      {"slug": "arroz-carolina-segunda", "nombre": "Arroz carolina de segunda", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (carolina 2da)"]},
+      {"slug": "arroz-estaquilla", "nombre": "Arroz estaquilla", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (estaquilla)"]},
+      {"slug": "arroz-grano-largo", "nombre": "Arroz grano largo", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (long grain)"]},
+      {"slug": "arroz-grano-mediano", "nombre": "Arroz grano mediano", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (medium grain)"]},
+      {"slug": "arroz-buena-calidad", "nombre": "Arroz de buena calidad", "categoria": "Arroz", "unidad": "kg", "nota": "La fuente no indica la variedad.", "fuente": ["Rice (good quality)"]}
+    ]
+  },
+  "siip": {
+    "fuente": {"slug": "siip", "nombre": "Sistema Integrado de Información Productiva (SIIP)", "url": "https://siip.produccion.gob.bo/repSIIP2/formSispamDiario.php", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
+    "productos": [
+      {"codigo": 23, "grupo": 1, "titulo": "Pollo Entero eviscerado", "slug": "pollo", "nombre": "Pollo entero eviscerado", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "minorista": "pollo"},
+      {"codigo": 27, "grupo": 1, "titulo": "Carne de res En gancho", "slug": "carne-de-res-en-gancho", "nombre": "Carne de res en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "minorista": null},
+      {"codigo": 72, "grupo": 1, "titulo": "Carne de cerdo en gancho", "slug": "carne-de-cerdo-en-gancho", "nombre": "Carne de cerdo en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "minorista": null},
+      {"codigo": 5, "grupo": 2, "titulo": "Arroz de primera", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": null},
+      {"codigo": 7, "grupo": 2, "titulo": "Arroz de segunda", "slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": null},
+      {"codigo": 9, "grupo": 2, "titulo": "Azucar blanco nacional", "slug": "azucar", "nombre": "Azúcar blanca", "categoria": "Abarrotes", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": "azucar"},
+      {"codigo": 12, "grupo": 2, "titulo": "Harina blanca nacional", "slug": "harina", "nombre": "Harina de trigo", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "bolsa de 46 kg", "contenido": "46", "unidad_fuente": "46 Kg.", "minorista": "harina"},
+      {"codigo": 10, "grupo": 2, "titulo": "Fideo nacional", "slug": "fideo", "nombre": "Fideo nacional", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "minorista": "fideo"},
+      {"codigo": 46, "grupo": 2, "titulo": "Papa Huaycha MEDIANO", "slug": "papa-huaycha", "nombre": "Papa huaycha", "categoria": "Papa y granos", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "minorista": null},
+      {"codigo": 15, "grupo": 2, "titulo": "Maiz amarillo duro", "slug": "maiz", "nombre": "Maíz amarillo duro", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": "maiz"},
+      {"codigo": 19, "grupo": 2, "titulo": "Quinua", "slug": "quinua", "nombre": "Quinua", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": null}
+    ]
+  }
+}

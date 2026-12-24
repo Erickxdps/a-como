@@ -1,0 +1,179 @@
+import csv
+import json
+
+from django.core.cache import cache
+from django.db.models import F, Max, Min, Window
+from django.db.models.functions import Rank
+from django.http import HttpResponse, StreamingHttpResponse
+from django.utils.cache import patch_cache_control
+from django.views.decorators.http import condition, require_safe
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import generics
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from precios.models import (
+    Ciudad,
+    Precio,
+    PrecioMayorista,
+    PrecioPublicado,
+    Producto,
+    ProductoMayorista,
+    Recoleccion,
+)
+
+from . import serializers as s
+from .filtros import CampoMes, FiltroCalidad, FiltroMayorista, FiltroPrecios
+from .instantanea import armar
+
+PUBLICADOS = PrecioPublicado.objects.select_related("producto", "ciudad").order_by(
+    "producto__orden", "ciudad__orden", "mes"
+)
+
+
+class Ciudades(generics.ListAPIView):
+    """Las ciudades con precios."""
+
+    queryset = Ciudad.objects.all()
+    serializer_class = s.CiudadSerializer
+    pagination_class = None
+    filter_backends = []
+
+
+class Productos(generics.ListAPIView):
+    """Los productos y la unidad en la que se publica su precio."""
+
+    queryset = Producto.objects.all()
+    serializer_class = s.ProductoSerializer
+    pagination_class = None
+    filter_backends = []
+
+
+class Precios(generics.ListAPIView):
+    """Precio mensual en bolivianos por producto y ciudad."""
+
+    queryset = PUBLICADOS
+    serializer_class = s.PrecioSerializer
+    filterset_class = FiltroPrecios
+
+
+class Comparar(APIView):
+    """Un producto en todas las ciudades, de la más barata a la más cara."""
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("producto", str, required=True, description="Por ejemplo pollo"),
+            OpenApiParameter("mes", str, description="Como 2026-10. Sin mes, el último con datos."),
+        ],
+        responses=s.ComparacionSerializer,
+    )
+    def get(self, request):
+        slug = request.query_params.get("producto", "")
+        if not slug:
+            raise ValidationError({"producto": "Falta el producto, por ejemplo ?producto=pollo"})
+        producto = Producto.objects.filter(slug=slug).first() if "\x00" not in slug else None
+        if producto is None:
+            raise NotFound("No existe ese producto. La lista está en /api/v1/productos/")
+        precios = PUBLICADOS.filter(producto=producto)
+        if texto := request.query_params.get("mes"):
+            try:
+                mes = CampoMes().clean(texto)
+            except Exception:
+                raise ValidationError({"mes": "Escribe el mes como 2026-10."}) from None
+        else:
+            mes = precios.aggregate(m=Max("mes"))["m"]
+        filas = precios.filter(mes=mes).annotate(
+            puesto=Window(Rank(), order_by=F("precio").asc()), minimo=Window(Min("precio"))
+        ).order_by("puesto", "ciudad__orden")
+        return Response(
+            s.ComparacionSerializer(
+                {"producto": slug, "unidad": producto.unidad, "mes": f"{mes:%Y-%m}" if mes else "", "ciudades": filas}
+            ).data
+        )
+
+
+class ProductosMayoristas(generics.ListAPIView):
+    """Los productos con precio al por mayor y cómo se venden."""
+
+    queryset = ProductoMayorista.objects.select_related("minorista")
+    serializer_class = s.ProductoMayoristaSerializer
+    pagination_class = None
+    filter_backends = []
+
+
+class Mayorista(generics.ListAPIView):
+    """Precios al por mayor, por día y promedio de cada mes, del más nuevo al más viejo."""
+
+    queryset = PrecioMayorista.objects.select_related("producto", "ciudad").order_by(
+        "-fecha", "producto__orden", "ciudad__orden", "periodo"
+    )
+    serializer_class = s.PrecioMayoristaSerializer
+    filterset_class = FiltroMayorista
+
+
+class Calidad(generics.ListAPIView):
+    """Los datos corregidos o apartados, con lo que decía la fuente y el motivo."""
+
+    queryset = (
+        Precio.objects.exclude(estado=Precio.Estado.OK)
+        .select_related("serie__ciudad", "serie__producto", "gemela").order_by("serie__clave", "mes")
+    )
+    serializer_class = s.DatoSenaladoSerializer
+    filterset_class = FiltroCalidad
+
+
+class Recolecciones(generics.ListAPIView):
+    """Las veces que se buscaron datos nuevos y cómo salió cada una."""
+
+    queryset = Recoleccion.objects.select_related("fuente")
+    serializer_class = s.RecoleccionSerializer
+    filter_backends = []
+
+
+def version_de_los_datos(request=None):
+    rec = Recoleccion.objects.filter(estado=Recoleccion.Estado.BIEN).order_by("-id").values_list("id", "fin").first()
+    return f'"{rec[0]}-{rec[1]:%Y%m%d%H%M%S}"' if rec and rec[1] else '"vacio"'
+
+
+def texto_instantanea():
+    clave = f"instantanea:{version_de_los_datos()}"
+    texto = cache.get(clave)
+    if texto is None:
+        texto = json.dumps(armar(), ensure_ascii=False, separators=(",", ":"))
+        cache.set(clave, texto, 3600)
+    return texto
+
+
+@require_safe
+@condition(etag_func=version_de_los_datos)
+def instantanea(request):
+    respuesta = HttpResponse(texto_instantanea(), content_type="application/json; charset=utf-8")
+    patch_cache_control(respuesta, public=True, max_age=300)
+    return respuesta
+
+
+class _Eco:
+    def write(self, texto):
+        return texto
+
+
+@require_safe
+def precios_csv(request):
+    """Los mismos filtros de /precios/, en CSV y sin paginar."""
+    filtro = FiltroPrecios(request.GET, queryset=PUBLICADOS)
+    if not filtro.is_valid():
+        return HttpResponse(
+            "Filtro inválido: los meses van como 2026-10.\n", status=400, content_type="text/plain; charset=utf-8"
+        )
+    salida = csv.writer(_Eco())
+
+    def filas():
+        yield "\ufeff" + salida.writerow(["producto", "ciudad", "mes", "precio_bs", "unidad", "unidad_corregida"])
+        for p in filtro.qs.iterator(chunk_size=2000):
+            yield salida.writerow([p.producto.nombre, p.ciudad.nombre, f"{p.mes:%Y-%m}", f"{p.precio:.2f}",
+                                   p.producto.unidad, "si" if p.estado == "convertida" else "no"])
+
+    respuesta = StreamingHttpResponse(filas(), content_type="text/csv; charset=utf-8")
+    respuesta["Content-Disposition"] = 'attachment; filename="a-como-precios.csv"'
+    return respuesta

@@ -1,0 +1,49 @@
+name: Pruebas
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      bd:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: acomo, POSTGRES_DB: acomo, POSTGRES_PASSWORD: solo-pruebas }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U acomo" --health-interval 5s --health-retries 12
+    env:
+      ACOMO_DEBUG: "1"
+      ACOMO_BD_HOST: localhost
+      ACOMO_BD_PUERTO: "5432"
+      ACOMO_BD_CLAVE: solo-pruebas
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: coverage run -m pytest && coverage report --include="precios/*,recoleccion/*,calidad/*,api/*,web/*" --fail-under=90
+      - name: Revision de seguridad de Django
+        run: python manage.py check --deploy --fail-level WARNING
+        env: { ACOMO_DEBUG: "0", ACOMO_CLAVE: "${{ github.sha }}${{ github.run_id }}-solo-para-revisar-la-configuracion", ACOMO_HOSTS: ejemplo.test }
+
+  imagen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          printf 'ACOMO_CLAVE=%s\nACOMO_BD_CLAVE=%s\nACOMO_HTTPS=0\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 16)" > .env
+          docker compose up --build --detach --wait bd web
+      - name: La pagina responde con datos
+        run: |
+          curl -fsS http://localhost:8000/salud/
+          curl -fsS http://localhost:8000/ | grep -q 'data-instantanea'
+          curl -fsS 'http://localhost:8000/api/v1/comparar/?producto=pollo' | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["ciudades"]) >= 5'
+      - if: failure()
+        run: docker compose logs --tail 80

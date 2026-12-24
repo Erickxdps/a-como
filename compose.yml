@@ -1,0 +1,46 @@
+# Copia .env.ejemplo a .env, cambia las claves y corre: docker compose up --build
+x-app: &app
+  build: .
+  image: a-como
+  environment: &entorno
+    ACOMO_CLAVE: ${ACOMO_CLAVE:?Falta ACOMO_CLAVE en .env}
+    ACOMO_HOSTS: ${ACOMO_HOSTS:-localhost}
+    ACOMO_HTTPS: ${ACOMO_HTTPS:-1}
+    ACOMO_BD_HOST: bd
+    ACOMO_BD_PUERTO: "5432"
+    ACOMO_BD_CLAVE: ${ACOMO_BD_CLAVE:?Falta ACOMO_BD_CLAVE en .env}
+
+services:
+  bd:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: acomo
+      POSTGRES_DB: acomo
+      POSTGRES_PASSWORD: ${ACOMO_BD_CLAVE:?Falta ACOMO_BD_CLAVE en .env}
+    volumes: [datos:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acomo"]
+      interval: 5s
+      retries: 12
+
+  preparar:
+    <<: *app
+    command: sh -c "python manage.py migrate && python manage.py recolectar --archivo datos/crudos/wfp_bolivia_2026-11-15.csv"
+    depends_on: { bd: { condition: service_healthy } }
+
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+    depends_on: { preparar: { condition: service_completed_successfully } }
+
+  # Busca datos nuevos una vez al dia. Si falla, queda anotado en la tabla de recolecciones.
+  recolector:
+    <<: *app
+    command: sh -c "while true; do python manage.py recolectar || true; sleep 86400; done"
+    healthcheck: { disable: true }
+    restart: unless-stopped
+    depends_on: { preparar: { condition: service_completed_successfully } }
+
+volumes:
+  datos:

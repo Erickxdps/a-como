@@ -1,0 +1,513 @@
+{
+  "explicacion": [
+    "Decisiones tomadas por una persona después de mirar los datos. El código solo las aplica.",
+    "serie = producto|unidad|tipo|ciudad, con los textos de la fuente.",
+    "tramos = pares [desde, hasta] de meses, los dos incluidos; null quiere decir que sigue hasta hoy.",
+    "unidad_real = en que unidad está de verdad el precio. apartar = código del motivo para no publicarlo."
+  ],
+  "reglas": [
+    {
+      "serie": "Noodles (short)|Pound|Retail|Oruro City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En los 30 meses en que existe también la serie «KG» de Oruro, las dos traen el mismo número (8,00); si fuera libra debería ser 0,46 veces. Frente al mayorista del SIIP da 2,54 veces como libra y 1,17 como kilo (77 meses)."
+    },
+    {
+      "serie": "Noodles (short)|Pound|Retail|Santa Cruz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En los 30 meses comunes con la serie «KG» de Santa Cruz el número es idéntico (8,00 y 8,00). Frente al mayorista del SIIP da 2,69 veces como libra y 1,24 como kilo (81 meses)."
+    },
+    {
+      "serie": "Noodles (short)|Pound|Retail|Tarija City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En los 30 meses comunes con la serie «KG» de Tarija el número es idéntico (9,67 y 9,67 en 2021-05). Frente al mayorista del SIIP da 2,81 veces como libra y 1,29 como kilo (77 meses)."
+    },
+    {
+      "serie": "Noodles (short)|Pound|Retail|Trinidad",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En los 30 meses comunes con la serie «KG» de Trinidad el número es idéntico (10,00 y 10,00). Frente al mayorista del SIIP da 3,07 veces como libra y 1,41 como kilo (52 meses)."
+    },
+    {
+      "serie": "Noodles (short)|Pound|Retail|Sucre",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En los 28 meses comunes con la serie «KG» de Sucre la razón va de 0,99 a 1,02, y en 23 es exactamente 1,00. Frente al mayorista del SIIP da 2,55 veces como libra y 1,17 como kilo (79 meses)."
+    },
+    {
+      "serie": "Noodles (short)|Pound|Retail|Potosi",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "No hay serie «KG» para comparar, pero 10,06 está junto al kilo de Tarija (9,67) y Trinidad (10,00) en 2021-05; como libra serían casi 22 Bs el kilo. Frente al mayorista del SIIP da 3,46 veces como libra y 1,59 como kilo (81 meses)."
+    },
+    {
+      "serie": "Noodles (short)|Pound|Retail|Cobija",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "En los 30 meses comunes la serie «KG» es 2,5 veces esta (12,50 y 5,00): parece una bolsa de 400 gramos, no una libra (sería 2,17 veces), y no hay otra prueba. Frente al mayorista del SIIP da 1,32 veces como libra y 1,52 como 400 gramos: las dos son creíbles."
+    },
+    {
+      "serie": "Sugar|Pound|Retail|Santa Cruz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En 40 de los 41 meses comunes con la serie «KG» de Santa Cruz el número es idéntico (4,98 y 4,98 en 2021-05). Frente al mayorista del SIIP da 2,82 veces como libra y 1,30 como kilo (84 meses)."
+    },
+    {
+      "serie": "Sugar|Pound|Retail|Sucre",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "En 40 de los 41 meses comunes con la serie «KG» de Sucre el número es idéntico (5,66 y 5,66 en 2021-04). Frente al mayorista del SIIP da 3,09 veces como libra y 1,42 como kilo (79 meses)."
+    },
+    {
+      "serie": "Sugar|Pound|Retail|Cobija",
+      "tramos": [
+        ["2025-08", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "Desde 2025-08 trae número propio (9,67) cuando el kilo está en 7,86 en Sucre y 7,04 en Santa Cruz; como libra serían 21 Bs el kilo. Frente al mayorista del SIIP da 2,81 veces como libra y 1,29 como kilo (3 meses)."
+    },
+    {
+      "serie": "Bread (wheat)|KG|Retail|Potosi",
+      "tramos": [
+        ["2009-02", null]
+      ],
+      "unidad_real": "unidad",
+      "evidencia": "En los 15 meses comunes con la serie «Unit» de Potosí el número es idéntico (0,33): es el precio de un pan, no de un kilo."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Cochabamba City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "arroba",
+      "evidencia": "Coincide con la serie «11.5 KG» de Cochabamba en 29 de 30 meses (42,48 y 42,48 en 2018-01). Frente al mayorista del SIIP da 15,23 veces como kilo y 1,32 como arroba (81 meses)."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|La Paz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "arroba",
+      "evidencia": "Coincide con la serie «11.5 KG» de La Paz en 37 de 41 meses (48,31 y 48,31 en 2018-01). Frente al mayorista del SIIP da 14,42 veces como kilo y 1,25 como arroba (85 meses)."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Sucre",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "arroba",
+      "evidencia": "Coincide con la serie «11.5 KG» de Sucre en 39 de 41 meses (42,17 y 42,17 en 2018-01). Frente al mayorista del SIIP da 13,86 veces como kilo y 1,20 como arroba (79 meses)."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Potosi",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "dos_precios_para_lo_mismo",
+      "evidencia": "Hasta 2021-05 Potosí tiene dos precios distintos para la misma papa (55,94 aquí y 42,52 en «11.5 KG» en 2018-01); se deja la serie que venía desde 2009."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Potosi",
+      "tramos": [
+        ["2021-06", null]
+      ],
+      "unidad_real": "arroba",
+      "evidencia": "En 2021-05 la serie «11.5 KG» termina en 35,47 y esta marca 35,45; en 2021-06 sigue en 37,27. Frente al mayorista del SIIP da 13,57 veces como kilo y 1,18 como arroba (55 meses)."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Oruro City",
+      "tramos": [
+        ["2020-04", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "Hasta 2020-03 la serie «Cuartilla» es 2,87 veces esta; desde 2020-04 las dos son iguales (10,07) y esta salta de 3,53 a 10,07. Frente al mayorista del SIIP da 3,42 veces como kilo y 1,19 como cuartilla (66 meses)."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Tarija City",
+      "tramos": [
+        ["2018-01", "2018-08"],
+        ["2018-12", "2018-12"],
+        ["2019-04", "2019-06"],
+        ["2020-04", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "Hasta 2021-05, cuando se acaba la serie «Cuartilla» de Tarija, es igual a ella en esos meses (7,42 en 2018-12); en los de alrededor vale 2,87 veces menos (2,54 en 2018-11). Frente al mayorista del SIIP da 2,31 veces como kilo y 0,80 como cuartilla (12 meses)."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Santa Cruz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "De 2018-01 a 2020-08 es justo 3 veces la serie por libra (6,35 y 2,12), y un kilo son 2,17 libras; como kilo dejaría 2,26 veces el precio mayorista, cuando en las otras ciudades es de 1,2 a 1,6. Frente al mayorista del SIIP da 2,11 veces como kilo, y la serie por libra 1,54; en La Paz y Cochabamba la papa da 1,25 y 1,32."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|Pound|Retail|Santa Cruz City",
+      "tramos": [
+        ["2012-06", "2015-06"]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "En 2012-05 la libra estaba en 1,71 y en 2012-06 esta serie empieza en 5,16, tres veces más; en 2015-07 baja de 6,17 a 2,07."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|Pound|Retail|Santa Cruz City",
+      "tramos": [
+        ["2020-09", "2021-05"]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "Salta de 2,21 a 5,93 en 2020-09 y desde ahí repite la serie «KG» de Santa Cruz, cuya unidad no se pudo comprobar."
+    },
+    {
+      "serie": "Potatoes (Dutch)|Pound|Retail|Santa Cruz City",
+      "tramos": [
+        ["2010-01", "2012-05"]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "5,54 por libra serían 12 Bs el kilo en 2010-01, cuando en Cochabamba estaba a 3 o 4; parece multiplicada por 3 como la papa imilla."
+    },
+    {
+      "serie": "Potatoes (Dutch)|KG|Retail|Santa Cruz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "Se mueve pegada a la papa imilla «KG» de Santa Cruz (5,99 y 6,35 en 2018-01), que es justo 3 veces la libra y no 2,17."
+    },
+    {
+      "serie": "Potatoes (Dutch)|KG|Retail|Cochabamba City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "arroba",
+      "evidencia": "42,34 en 2018-01, junto a los 42,48 de la arroba de papa imilla en la misma ciudad; como kilo costaría siete veces lo que marca Santa Cruz."
+    },
+    {
+      "serie": "Potatoes (Dutch)|KG|Retail|Potosi",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "arroba",
+      "evidencia": "35,50 en 2018-01, junto a los 42,52 de la arroba de papa imilla en Potosí; entre 2010 y 2012 esta misma papa se cargaba como «11.5 KG»."
+    },
+    {
+      "serie": "Potatoes (Dutch)|KG|Retail|Tarija City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "7,96 en 2018-01, junto a los 7,42 de la cuartilla de papa imilla en Tarija; entre 2010 y 2012 esta misma papa se cargaba como «Cuartilla»."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|KG|Retail|Cobija",
+      "tramos": [
+        ["2018-09", "2018-11"],
+        ["2019-01", "2019-03"],
+        ["2019-07", "2019-07"],
+        ["2019-09", "2019-09"],
+        ["2019-11", "2020-01"],
+        ["2021-06", "2025-07"]
+      ],
+      "apartar": "mezcla_de_productos",
+      "evidencia": "En esos 61 meses parece el promedio entre la papa de Cobija (kilo) y la de Sucre (arroba): 2018-09 dice 23,20, y (6,9 + 39,50) / 2 = 23,20. Frente al mayorista del SIIP da 4,52 veces en esos meses y 1,20 desde 2025-08."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|11.5 KG|Retail|Sucre",
+      "tramos": [
+        ["2019-10", "2019-10"],
+        ["2020-02", "2020-02"]
+      ],
+      "apartar": "dos_precios_para_lo_mismo",
+      "evidencia": "En 2020-02 dice 30,33 y la otra etiqueta de Sucre 38,54, que está entre los 40,83 de enero y los 39,42 de marzo."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|11.5 KG|Retail|La Paz City",
+      "tramos": [
+        ["2018-07", "2018-08"],
+        ["2018-12", "2018-12"]
+      ],
+      "apartar": "dos_precios_para_lo_mismo",
+      "evidencia": "En 2018-07 dice 38,75 y la otra etiqueta de La Paz 33,19, más cerca de los 34,84 de junio; en 37 de los otros 38 meses son idénticas."
+    },
+    {
+      "serie": "Potatoes (Irish, imilla)|Cuartilla|Retail|Oruro City",
+      "tramos": [
+        ["2018-07", "2018-08"],
+        ["2018-12", "2018-12"],
+        ["2019-06", "2019-06"]
+      ],
+      "apartar": "dos_precios_para_lo_mismo",
+      "evidencia": "En 2019-06 dice 14,14, y la serie por kilo de Oruro (3,53) da 10,15 por cuartilla, cerca de los 10,00 de mayo; se deja la serie por kilo, que es la más larga."
+    },
+    {
+      "serie": "Rice (Grano de Oro)|KG|Retail|La Paz City",
+      "tramos": [
+        ["2022-07", null]
+      ],
+      "unidad_real": "libra",
+      "evidencia": "Baja de 8,61 a 3,98 en 2022-07 mientras las otras ciudades siguen igual; 3,98 por libra son 8,65 el kilo. Frente al mayorista del SIIP da 0,61 veces como kilo y 1,33 como libra (47 meses)."
+    },
+    {
+      "serie": "Rice (Grano de Oro)|KG|Retail|Potosi",
+      "tramos": [
+        ["2022-07", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "Sube de 8,42 a 24,32 en 2022-07 mientras las otras ciudades siguen igual; 24,32 por cuartilla son 8,46 el kilo. Frente al mayorista del SIIP da 3,71 veces como kilo y 1,29 como cuartilla (43 meses)."
+    },
+    {
+      "serie": "Rice (carolina 2da)|KG|Retail|Cochabamba City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "20,55 en 2018-01, junto a los 23,18 de la cuartilla de arroz estaquilla en Cochabamba; por cuartilla son 7,15 el kilo. Frente al mayorista del SIIP da 3,75 veces como kilo y 1,30 como cuartilla (81 meses)."
+    },
+    {
+      "serie": "Rice (carolina 2da)|KG|Retail|La Paz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "libra",
+      "evidencia": "2,72 en 2018-01, por debajo del kilo mayorista más barato; por libra son 5,91 el kilo, junto a los 6,13 de Santa Cruz. Frente al mayorista del SIIP da 0,48 veces como kilo y 1,05 como libra (84 meses)."
+    },
+    {
+      "serie": "Rice (good quality)|KG|Retail|Cochabamba City",
+      "tramos": [
+        ["2025-08", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "Desde 2025-08 trae número propio, 41,10: por cuartilla son 14,30 el kilo, entre los 15,21 de Oruro y los 13,21 de la carolina de Cochabamba. Frente al mayorista del SIIP da 3,18 veces como kilo y 1,11 como cuartilla (7 meses)."
+    },
+    {
+      "serie": "Rice (carolina 2da)|KG|Retail|Santa Cruz City",
+      "tramos": [
+        ["2012-06", "2012-11"],
+        ["2013-06", "2013-11"]
+      ],
+      "apartar": "copia_de_otra_serie",
+      "evidencia": "En esos 12 meses es idéntica a la carolina de primera de la misma ciudad (6,81 en 2012-06); un mes antes estaban en 5,22 y 6,71."
+    },
+    {
+      "serie": "Rice (estaquilla)|KG|Retail|Sucre",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite el arroz grano largo de Sucre (salta de 8,12 a 9,52); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (estaquilla)|KG|Retail|Oruro City",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite el arroz de buena calidad de Oruro (salta de 8,08 a 9,12); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (estaquilla)|Cuartilla|Retail|Potosi",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite el grano de oro de Potosí pasado a cuartilla (salta de 20,34 a 24,89); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (estaquilla)|Pound|Retail|La Paz City",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite el grano de oro de La Paz pasado a libra (salta de 3,48 a 4,05); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (estaquilla)|KG|Retail|Santa Cruz City",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite la carolina de primera de Santa Cruz (7,71); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (estaquilla)|KG|Retail|Tarija City",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite el arroz grano largo de Tarija (6,56); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (estaquilla)|KG|Retail|Trinidad",
+      "tramos": [
+        ["2018-01", "2021-05"]
+      ],
+      "apartar": "otro_nombre_mismo_dato",
+      "evidencia": "Desde 2018-01 deja de ser estaquilla y repite el arroz grano largo de Trinidad (7,88); el dato sigue publicado con su otro nombre."
+    },
+    {
+      "serie": "Rice (long grain)|KG|Retail|Sucre",
+      "tramos": [
+        ["2009-01", "2017-12"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Entre 2017-12 y 2018-01 pasa de 8,12 a 9,52 (17%), mientras en La Paz, Oruro y Potosí el arroz casi no se mueve, justo cuando la fuente cambia sus nombres: parece otra variedad."
+    },
+    {
+      "serie": "Rice (long grain)|KG|Retail|Trinidad",
+      "tramos": [
+        ["2009-01", "2017-12"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Entre 2017-12 y 2018-01 pasa de 6,50 a 7,88 (21%), mientras en La Paz, Oruro y Potosí el arroz casi no se mueve, justo cuando la fuente cambia sus nombres: parece otra variedad."
+    },
+    {
+      "serie": "Wheat flour|KG|Retail|La Paz City",
+      "tramos": [
+        ["2022-07", null]
+      ],
+      "unidad_real": "libra",
+      "evidencia": "Baja de 6,85 a 3,20 en 2022-07 mientras Cochabamba sigue en 7,03; 3,20 por libra son 6,96 el kilo. Frente al mayorista del SIIP da 0,59 veces como kilo y 1,28 como libra (47 meses)."
+    },
+    {
+      "serie": "Wheat flour|KG|Retail|Sucre",
+      "tramos": [
+        ["2022-07", null]
+      ],
+      "unidad_real": "cuartilla",
+      "evidencia": "Sube de 6,14 a 18,06 en 2022-07 mientras Cochabamba sigue en 7,03; 18,06 por cuartilla son 6,28 el kilo. Frente al mayorista del SIIP da 3,27 veces como kilo y 1,14 como cuartilla (27 meses)."
+    },
+    {
+      "serie": "Milk (non-pasteurized)|L|Retail|Oruro City",
+      "tramos": [
+        ["2022-07", null]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "Pasa de 5,00 a 10,00, justo el doble, el mismo mes en que arroz y harina cambian de unidad; parece el precio de 2 litros, pero no hay otra serie que lo confirme. Frente al mayorista del SIIP pasa de 0,84 a 1,63 veces, también el doble."
+    },
+    {
+      "serie": "Milk (non-pasteurized)|L|Retail|Cobija",
+      "tramos": [
+        ["2021-06", "2021-07"]
+      ],
+      "apartar": "copia_de_otra_serie",
+      "evidencia": "Dos meses en medio de la copia de Sucre: aquí dice 4,92 y 4,83, y en Sucre 5,00 porque esos dos meses la fuente trae casi todo redondeado."
+    },
+    {
+      "serie": "Meat (beef, chops with bones)|KG|Retail|Cobija",
+      "tramos": [
+        ["2010-01", "2021-05"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Hasta 2021-05 alterna dos niveles (21,69 en 2018-12 y 26,67 en 2019-01) y desde 2021-06 queda en el alto: parecen dos cortes de carne, y unirlos daría un alza falsa. Frente al mayorista del SIIP pasa de 1,16 a 1,42 veces en 2021-06: el mayorista casi no se movió."
+    },
+    {
+      "serie": "Meat (beef, chops with bones)|KG|Retail|Potosi",
+      "tramos": [
+        ["2010-01", "2021-05"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Hasta 2021-05 alterna dos niveles (29,46 en 2018-12 y 39,78 en 2019-01) y desde 2021-06 queda en el alto: parecen dos cortes de carne, y unirlos daría un alza falsa. Frente al mayorista del SIIP pasa de 1,34 a 1,81 veces en 2021-06: el mayorista casi no se movió."
+    },
+    {
+      "serie": "Meat (beef, chops with bones)|KG|Retail|Santa Cruz City",
+      "tramos": [
+        ["2010-01", "2021-05"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Hasta 2021-05 alterna dos niveles (24,07 en 2018-12 y 28,12 en 2019-01) y desde 2021-06 queda en el alto: parecen dos cortes de carne, y unirlos daría un alza falsa. Frente al mayorista del SIIP pasa de 1,30 a 1,46 veces en 2021-06: el mayorista casi no se movió."
+    },
+    {
+      "serie": "Meat (beef, chops with bones)|KG|Retail|Tarija City",
+      "tramos": [
+        ["2010-01", "2021-05"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Hasta 2021-05 alterna dos niveles (30,58 en 2018-12 y 40,08 en 2019-01) y desde 2021-06 queda en el alto: parecen dos cortes de carne, y unirlos daría un alza falsa. Frente al mayorista del SIIP pasa de 1,35 a 1,78 veces en 2021-06: el mayorista casi no se movió."
+    },
+    {
+      "serie": "Meat (beef, chops with bones)|KG|Retail|Trinidad",
+      "tramos": [
+        ["2010-01", "2021-05"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Hasta 2021-05 alterna dos niveles (18,00 en 2018-12 y 28,00 en 2019-01) y desde 2021-06 queda en el alto: parecen dos cortes de carne, y unirlos daría un alza falsa. Frente al mayorista del SIIP pasa de 1,11 a 1,67 veces en 2021-06: el mayorista casi no se movió."
+    },
+    {
+      "serie": "Meat (beef, chops with bones)|KG|Retail|Cochabamba City",
+      "tramos": [
+        ["2010-01", "2017-12"]
+      ],
+      "apartar": "cambio_de_definicion",
+      "evidencia": "Entre 2017-12 y 2018-01 pasa de 24,64 a 28,83 (17%) sin que otra ciudad suba igual, justo cuando la fuente cambia sus nombres."
+    },
+    {
+      "serie": "Eggs|Unit|Retail|Cobija",
+      "tramos": [
+        ["2018-09", "2018-11"],
+        ["2019-01", "2019-03"],
+        ["2019-07", "2019-07"],
+        ["2019-09", "2019-09"],
+        ["2019-11", "2020-01"],
+        ["2021-06", "2025-07"]
+      ],
+      "apartar": "mezcla_de_productos",
+      "evidencia": "En esos 61 meses parece el promedio entre el huevo de Cobija y el de Sucre: 2018-09 dice 0,75, y (0,83 + 0,67) / 2 = 0,75."
+    },
+    {
+      "serie": "Eggs|Unit|Retail|Trinidad",
+      "tramos": [
+        ["2018-09", "2018-11"],
+        ["2019-01", "2019-03"],
+        ["2019-07", "2019-07"],
+        ["2019-09", "2019-09"],
+        ["2019-11", "2020-01"],
+        ["2021-06", "2025-07"]
+      ],
+      "apartar": "mezcla_de_productos",
+      "evidencia": "En esos 61 meses queda cerca de 23% por debajo de las otras ciudades y al salir salta de 1,06 a 1,41; parece promediado con un pan: (0,68 + 0,40) / 2 = 0,54 en 2018-09. Frente al mayorista del SIIP queda en 0,74 en 2023: costaría menos en la tienda que al por mayor."
+    },
+    {
+      "serie": "Bread (wheat)|Unit|Retail|Tarija City",
+      "tramos": [
+        ["2009-01", null]
+      ],
+      "apartar": "unidad_no_comprobada",
+      "evidencia": "Va por escalones de 0,50, 1,00 y 5,00 que ninguna otra ciudad acompaña (de 1,00 a 5,00 en 2021-06 y de vuelta en 2025-10): no se sabe qué pan es ni cuántos son."
+    },
+    {
+      "serie": "Bread (wheat)|Unit|Retail|Cochabamba City",
+      "tramos": [
+        ["2017-09", "2017-09"]
+      ],
+      "apartar": "copia_de_otra_serie",
+      "evidencia": "Dice 0,63, el mismo número que el huevo y que la arroba de papa en Cochabamba ese mes; en agosto y en noviembre el pan está a 0,49."
+    },
+    {
+      "serie": "Maize (yellow)|Pound|Retail|La Paz City",
+      "tramos": [
+        ["2018-01", null]
+      ],
+      "unidad_real": "kg",
+      "evidencia": "No hay serie «KG» para comparar: 3,69 en 2018-01 como libra serían 8,02 el kilo, casi el doble de lo que da Oruro por libra (4,43). Frente al mayorista del SIIP da 2,90 veces como libra y 1,33 como kilo (84 meses)."
+    }
+  ]
+}
