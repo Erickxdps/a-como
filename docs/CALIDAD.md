@@ -136,18 +136,17 @@ Seis reglas, siempre en este orden (`calidad/revision.py`). Lo que aparta una ya
 5. **Salto suelto.** Si un precio queda una vez y media por encima o por debajo de los meses de antes y de los
    de después, y ninguna otra ciudad se movió, se aparta. En los primeros meses de una serie, donde no hay un
    antes, se exige el doble.
-6. **Otro nivel.** Si un precio de tienda es 1,8 veces el anterior, o su inversa, se aparta aunque se mantenga y
-   aunque pase en todas las ciudades. También si encaja mejor sin la conversión que le toca: es la señal de que
-   la fuente corrigió su etiqueta. Una serie que recién empieza se compara con las otras ciudades: no puede estar
+6. **Otro nivel.** Si un precio de tienda pasa de 1,8 veces el anterior, o baja en esa proporción, se aparta aunque
+   se mantenga y aunque pase en todas las ciudades. También si encaja mejor sin la conversión que le toca: es la
+   señal de que la fuente corrigió su etiqueta. Una serie que recién empieza se compara con las otras ciudades: no puede estar
    a más de 2,2 veces. Vuelve si lo confirma la fuente original o si alguien escribe la decisión.
 
 Las alzas de verdad pasan. La carne sube en las nueve ciudades entre 2024 y 2025 y se publica. El pollo de La Paz
 a 32 Bs en junio de 2026 también, porque Oruro subió ese mismo mes. El pan estuvo años a 0,50 y luego subió: como
 el alza se quedó, no se toca.
 
-Los límites salen de los datos. Entre 17.965 precios buenos, solo dos fueron más de 1,8 veces el anterior o
-menos de su inversa, el pan de Tarija en agosto de 2013 y la papa de Cochabamba en febrero de 2020, y a los dos los
-confirma la fuente original.
+Los límites salen de los datos. Entre 17.965 precios buenos, solo dos cambiaron más que eso de un mes a otro: el pan
+de Tarija en agosto de 2013 y la papa de Cochabamba en febrero de 2020. A los dos los confirma la fuente original.
 
 ## Los meses que vienen
 
@@ -172,9 +171,9 @@ las 76 decisiones ya estaban escritas. Se repite con
 **Unidades que cambian sin aviso.** Inventé nueve meses parecidos a octubre de 2026 y fui dañando las 88 series de
 tienda, una por vez, como si pasaran a venderse por libra, por cuartilla, por arroba o al doble. De 3.168 precios
 dañados no se publicó ninguno; sin dañar nada, no se apartó ninguno. Tampoco se publicó nada falso al corregir de
-golpe las 30 etiquetas que hoy están mal, ni al cambiar un producto en todas las ciudades el mismo mes. No es un
-caso inventado: en julio de 2022 la fuente cambió la unidad de cinco series a la vez. Las pruebas repiten una parte
-de esto en cada cambio.
+golpe las 30 etiquetas que hoy están mal (120 precios), ni al cambiar un producto en todas las ciudades el mismo mes
+(1.408). Puede pasar: en julio de 2022 la fuente cambió la unidad de cinco series a la vez. Las pruebas repiten una
+parte de esto en cada cambio.
 
 Lo que no se nota:
 
