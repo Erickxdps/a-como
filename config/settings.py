@@ -110,6 +110,8 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"anon": os.environ.get("ACOMO_LIMITE_API", "120/min")},
+    # Cuantos servidores propios hay delante. Sin decirlo, cualquiera esquiva el limite inventando una cabecera.
+    "NUM_PROXIES": int(os.environ.get("ACOMO_PROXIES", "0")),
     "UNAUTHENTICATED_USER": None,
 }
 SPECTACULAR_SETTINGS = {

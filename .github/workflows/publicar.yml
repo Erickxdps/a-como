@@ -12,7 +12,7 @@ concurrency: { group: publicar, cancel-in-progress: false }
 jobs:
   armar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25 # si las paginas del gobierno no responden, los reintentos tardan
     permissions: { contents: write } # para guardar los precios del dia
     services:
       bd:
@@ -35,10 +35,10 @@ jobs:
       - name: Datos guardados en el repositorio
         run: python manage.py recolectar --guardado
       - name: Datos nuevos de internet
-        run: python manage.py recolectar --copia || echo "::warning::Alguna fuente no respondio; se publica con lo ultimo guardado."
-      - run: python manage.py exportar_sitio sitio
-      - uses: actions/upload-pages-artifact@v5
-        with: { path: sitio }
+        run: |
+          python manage.py recolectar --copia > salida.txt || echo "::warning::Alguna fuente no respondio; se publica con lo ultimo guardado."
+          cat salida.txt
+          grep -E "catalogo|unidad|no llego" salida.txt | sed "s/^/::warning::/" || true # lo que tiene que mirar una persona
       # Las fuentes diarias solo muestran los ultimos dias: lo que no se guarda aqui se pierde.
       - name: Guardar el historial
         run: |
@@ -48,6 +48,9 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Datos del $(TZ=America/La_Paz date +%F)"
           git push || echo "::warning::No se pudo guardar el historial de hoy."
+      - run: python manage.py exportar_sitio sitio
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: sitio }
 
   publicar:
     needs: armar
