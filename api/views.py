@@ -113,11 +113,11 @@ class Mercado(generics.ListAPIView):
 
 
 class Calidad(generics.ListAPIView):
-    """Los datos corregidos o apartados, con lo que decía la fuente y el motivo."""
+    """Los datos corregidos, renombrados o apartados, con lo que decía la fuente y el motivo."""
 
     queryset = (
-        Precio.objects.exclude(estado=Precio.Estado.OK)
-        .select_related("serie__ciudad", "serie__producto", "gemela").order_by("serie__clave", "mes")
+        Precio.objects.exclude(motivo="")
+        .select_related("serie__ciudad", "producto_real", "gemela").order_by("serie__clave", "mes")
     )
     serializer_class = s.DatoSenaladoSerializer
     filterset_class = FiltroCalidad
@@ -158,22 +158,26 @@ class _Eco:
         return texto
 
 
-@require_safe
-def precios_csv(request):
+class PreciosCSV(generics.GenericAPIView):
     """Los mismos filtros de /precios/, en CSV y sin paginar."""
-    filtro = FiltroPrecios(request.GET, queryset=PUBLICADOS)
-    if not filtro.is_valid():
-        return HttpResponse(
-            "Filtro inválido: los meses van como 2026-10.\n", status=400, content_type="text/plain; charset=utf-8"
-        )
-    salida = csv.writer(_Eco())
 
-    def filas():
-        yield "\ufeff" + salida.writerow(["producto", "ciudad", "mes", "precio_bs", "unidad", "unidad_corregida"])
-        for p in filtro.qs.iterator(chunk_size=2000):
-            yield salida.writerow([p.producto.nombre, p.ciudad.nombre, f"{p.mes:%Y-%m}", f"{p.precio:.2f}",
-                                   p.producto.unidad, "si" if p.estado == "convertida" else "no"])
+    queryset = PUBLICADOS
+    filterset_class = FiltroPrecios
+    pagination_class = None
 
-    respuesta = StreamingHttpResponse(filas(), content_type="text/csv; charset=utf-8")
-    respuesta["Content-Disposition"] = 'attachment; filename="a-como-precios.csv"'
-    return respuesta
+    def perform_content_negotiation(self, request, force=False):
+        return super().perform_content_negotiation(request, force=True)  # sirve aunque pidan solo text/csv
+
+    @extend_schema(responses={(200, "text/csv"): str})
+    def get(self, request):
+        precios, salida = self.filter_queryset(self.get_queryset()), csv.writer(_Eco())
+
+        def filas():
+            yield "\ufeff" + salida.writerow(["producto", "ciudad", "mes", "precio_bs", "unidad", "unidad_corregida"])
+            for p in precios.iterator(chunk_size=2000):
+                yield salida.writerow([p.producto.nombre, p.ciudad.nombre, f"{p.mes:%Y-%m}", f"{p.precio:.2f}",
+                                       p.producto.unidad, "si" if p.estado == Precio.Estado.CONVERTIDA else "no"])
+
+        respuesta = StreamingHttpResponse(filas(), content_type="text/csv; charset=utf-8")
+        respuesta["Content-Disposition"] = 'attachment; filename="a-como-precios.csv"'
+        return respuesta

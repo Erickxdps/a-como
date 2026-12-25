@@ -101,13 +101,17 @@ class DatoSenaladoSerializer(serializers.ModelSerializer):
     producto = serializers.CharField(source="serie.nombre_fuente")
     ciudad = serializers.SlugField(source="serie.ciudad.slug")
     unidad_fuente = serializers.CharField(source="serie.unidad_fuente")
+    producto_real = serializers.SlugField(
+        source="producto_real.slug", default=None, allow_null=True,
+        help_text="Con qué producto se publica, si la fuente lo llama con el nombre de otro.",
+    )
     mes = MesField()
     copiado_de = serializers.CharField(source="gemela.clave", default=None, allow_null=True)
 
     class Meta:
         model = Precio
         fields = ["producto", "ciudad", "mes", "precio_fuente", "unidad_fuente", "estado", "unidad_real",
-                  "precio_base", "motivo", "detalle", "copiado_de"]
+                  "producto_real", "precio_base", "motivo", "detalle", "copiado_de"]
 
 
 class RecoleccionSerializer(serializers.ModelSerializer):

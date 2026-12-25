@@ -2,6 +2,7 @@ from datetime import datetime
 
 import django_filters as filtros
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.forms import CharField
 
 from precios.models import Precio, PrecioDeMercado, PrecioPublicado, ProductoDeMercado
@@ -38,14 +39,18 @@ class FiltroPrecios(filtros.FilterSet):
 
 
 class FiltroCalidad(filtros.FilterSet):
-    producto = filtros.CharFilter("serie__producto__slug")
-    ciudad = filtros.CharFilter("serie__ciudad__slug")
-    estado = filtros.ChoiceFilter(choices=[c for c in Precio.Estado.choices if c[0] != "ok"])
+    producto = filtros.CharFilter(method="por_producto", label="Producto, por ejemplo pollo")
+    ciudad = filtros.CharFilter("serie__ciudad__slug", label="Ciudad, por ejemplo la-paz")
+    estado = filtros.ChoiceFilter(choices=Precio.Estado.choices, label="ok, aquí, es solo un cambio de nombre")
     motivo = filtros.CharFilter("motivo")
 
     class Meta:
         model = Precio
         fields = []
+
+    def por_producto(self, queryset, name, value):
+        """Con el nombre de la fuente o con el que de verdad le toca."""
+        return queryset.filter(Q(serie__producto__slug=value) | Q(producto_real__slug=value))
 
 
 class FiltroMercado(filtros.FilterSet):

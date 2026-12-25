@@ -4,7 +4,8 @@ from collections import Counter, defaultdict
 from datetime import timedelta
 from statistics import mean
 
-from django.db.models import Count, Max
+from django.db.models import Count, Max, Q
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from calidad import Dato, Veredicto, casos_para_la_pagina
@@ -41,19 +42,20 @@ def linea(puntos, ultimo, decimales=2):
 def datos_y_veredictos():
     """Reconstruye desde la base lo que reviso el modulo de calidad."""
     datos, veredictos = [], []
-    for p in Precio.objects.select_related("serie", "gemela").order_by("serie__clave", "mes").iterator():
+    precios = Precio.objects.select_related("serie", "gemela", "producto_real").order_by("serie__clave", "mes")
+    for p in precios.iterator():
         producto, unidad, tipo, ciudad = p.serie.clave.split("|")
         mes = f"{p.mes:%Y-%m}"
         datos.append(Dato(p.serie.clave, producto, ciudad, unidad, tipo, mes, p.precio_fuente))
         veredictos.append(
             Veredicto(p.serie.clave, mes, p.estado, p.unidad_real, p.precio_base, p.motivo, p.detalle,
-                      p.gemela.clave if p.gemela else None)
+                      p.gemela.clave if p.gemela else None, p.producto_real.slug if p.producto_real else "")
         )
     return datos, veredictos
 
 
 def promedios_del_mes(meses, dias):
-    """El promedio que publica la fuente incluye los dias malos: si hay dias buenos de sobra, se calcula de nuevo."""
+    """El promedio que publica la fuente, o uno propio si hay dias buenos de sobra para calcularlo."""
     por_mes = defaultdict(list)
     for dia, precio in dias.items():
         por_mes[dia.replace(day=1)].append(precio)
@@ -113,24 +115,31 @@ def armar():
     ):
         puntos[(prod, ciud)].append((mes, precio))
 
-    senalados = defaultdict(Counter)
-    for f in (
-        Precio.objects.filter(serie__producto__isnull=False).exclude(estado="ok")
-        .values("serie__producto__slug", "serie__ciudad__slug", "estado").annotate(n=Count("id")).order_by()
-    ):
-        senalados[(f["serie__producto__slug"], f["serie__ciudad__slug"])][f["estado"]] = f["n"]
+    # Lo que la fuente trae de cada serie, se publique o no: asi la pagina no dice que falta algo que se aparto.
+    trae = {
+        (prod, ciud): {"hasta": f"{hasta:%Y-%m}", "apartados": apartados}
+        for prod, ciud, hasta, apartados in Precio.objects.annotate(
+            prod=Coalesce("producto_real__slug", "serie__producto__slug")
+        ).order_by().values_list("prod", "serie__ciudad__slug").annotate(
+            hasta=Max("mes"), apartados=Count("id", filter=Q(estado=Precio.Estado.APARTADA))
+        )
+    }
+    con_otro_nombre = Precio.objects.filter(producto_real__isnull=False).values("id")
+    por_serie = PrecioPublicado.objects.order_by().values_list("producto__slug", "ciudad__slug")
+    convertidos = Counter(por_serie.filter(estado=Precio.Estado.CONVERTIDA))
+    renombrados = Counter(por_serie.filter(id__in=con_otro_nombre))
 
+    con_datos = {p for p, _ in puntos}
+    todo_apartado = sorted(s for s in trae.keys() - puntos.keys() if s[0] in con_datos)
     series = []
-    for (prod, ciud), lista in puntos.items():
-        historia = linea(lista, ultimo)
-        cuenta = senalados[(prod, ciud)]
-        series.append({"producto": prod, "ciudad": ciud, "desde": historia["desde"], "precios": historia["valores"],
-                       "apartados": cuenta["apartada"], "convertidos": cuenta["convertida"]})
+    for serie in [*puntos, *todo_apartado]:
+        historia = linea(puntos[serie], ultimo) if serie in puntos else {"desde": None, "valores": []}
+        series.append({"producto": serie[0], "ciudad": serie[1], "desde": historia["desde"], "precios": historia["valores"],
+                       **trae[serie], "convertidos": convertidos[serie], "renombrados": renombrados[serie]})
 
     estados = Counter(dict(Precio.objects.values_list("estado").annotate(n=Count("id")).order_by()))
     publicados = sum(len(v) for v in puntos.values())
     datos, veredictos = datos_y_veredictos()
-    con_datos = {p for p, _ in puntos}
     return {
         "version": 1,
         "generado": f"{timezone.localdate():%Y-%m-%d}",
@@ -155,7 +164,8 @@ def armar():
         "calidad": {
             "leidos": estados.total(),
             "publicados": publicados,
-            "convertidos": PrecioPublicado.objects.filter(estado=Precio.Estado.CONVERTIDA).count(),
+            "convertidos": convertidos.total(),
+            "renombrados": renombrados.total(),
             "apartados": estados["apartada"],
             "sin_usar": estados.total() - estados["apartada"] - publicados,
             "comprobacion": comprobar(datos, veredictos),

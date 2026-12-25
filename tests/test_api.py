@@ -1,8 +1,11 @@
 import json
 
 import pytest
+from rest_framework.throttling import AnonRateThrottle
 
 from precios.models import Precio
+
+from .conftest import entra_pma, fila
 
 pytestmark = pytest.mark.django_db
 
@@ -59,6 +62,13 @@ def test_calidad_muestra_lo_senalado(client, con_precios):
     assert r["results"][0]["precio_fuente"] == "14.0000" and r["results"][0]["precio_base"] is None
 
 
+def test_calidad_dice_que_producto_era(client, db):
+    entra_pma(fila("2018-01", producto="Maize (yellow)", unidad="Pound", precio="3.69"))
+    malo, = client.get("/api/v1/calidad/?producto=mote").json()["results"]
+    assert (malo["producto"], malo["producto_real"], malo["motivo"]) == ("Maize (yellow)", "mote", "otro_producto")
+    assert "INE" in malo["detalle"] and client.get("/api/v1/calidad/?producto=pollo").json()["count"] == 0
+
+
 def test_instantanea_deja_los_huecos_como_huecos(client, con_precios):
     r = client.get("/api/v1/instantanea/")
     datos = json.loads(r.content)
@@ -68,6 +78,19 @@ def test_instantanea_deja_los_huecos_como_huecos(client, con_precios):
     assert [p["slug"] for p in datos["productos"]] == ["pollo"], "solo productos con datos"
     c = datos["calidad"]
     assert c["leidos"] == c["publicados"] + c["apartados"] + c["sin_usar"] == 47
+
+
+def test_instantanea_dice_lo_que_la_fuente_trae_aunque_se_haya_apartado(client, con_precios):
+    """Asi la pagina no le echa la culpa a la fuente de un precio que apartamos nosotros."""
+    fuera = {"estado": "apartada", "precio_base": None, "motivo": "salto_sin_explicacion"}
+    Precio.objects.filter(serie__ciudad__slug="oruro").update(**fuera)
+    Precio.objects.filter(serie__ciudad__slug="la-paz", mes__gte="2025-11-01").update(**fuera)
+    datos = client.get("/api/v1/instantanea/").json()
+    paz, oruro = datos["series"]
+    assert datos["ultimo_mes"] == "2025-10" and len(paz["precios"]) == 22
+    assert (paz["hasta"], paz["apartados"]) == ("2025-12", 2)
+    assert oruro == {"producto": "pollo", "ciudad": "oruro", "desde": None, "precios": [], "hasta": "2025-12",
+                     "apartados": 23, "convertidos": 0, "renombrados": 0}
 
 
 def test_instantanea_no_se_vuelve_a_mandar_si_no_cambio(client, con_precios):
@@ -81,9 +104,17 @@ def test_instantanea_con_la_base_vacia(client, db):
 
 
 def test_csv(client, con_precios):
-    r = client.get("/api/v1/precios.csv?ciudad=oruro")
+    r = client.get("/api/v1/precios.csv?ciudad=oruro", headers={"accept": "text/csv"})
     lineas = b"".join(r.streaming_content).decode("utf-8-sig").splitlines()
     assert lineas[0].startswith("producto,ciudad,mes") and len(lineas) == 24
+    assert lineas[1] == "Pollo entero,Oruro,2024-01,15.00,kg,no"
+
+
+@pytest.mark.parametrize("ruta", ["precios/", "precios.csv", "comparar/?producto=pollo"])
+def test_el_limite_de_uso_no_se_esquiva_con_una_cabecera(client, con_precios, monkeypatch, ruta):
+    monkeypatch.setattr(AnonRateThrottle, "THROTTLE_RATES", {"anon": "3/min"})
+    codigos = [client.get(f"/api/v1/{ruta}", headers={"x-forwarded-for": f"10.0.0.{i}"}).status_code for i in range(4)]
+    assert codigos == [200, 200, 200, 429]
 
 
 @pytest.mark.parametrize(
