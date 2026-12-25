@@ -3,6 +3,8 @@
 Precios de alimentos en diez ciudades de Bolivia: a cómo está hoy en el mercado, cuánto cambió y dónde está más barato. Junta
 cuatro fuentes oficiales, revisa cada dato antes de publicarlo y muestra también lo que decidió no publicar.
 
+**Míralo: <https://erickxdps.github.io/a-como/>.** Busca precios nuevos cada mañana.
+
 **Python 3.12 · Django 5.2 · Django REST Framework · PostgreSQL 16 · pytest · GitHub Actions · Docker.** La página es HTML,
 CSS y JavaScript sin framework ni compilación.
 
