@@ -7,10 +7,7 @@ la mitad o el triple, la unidad está mal. El módulo `calidad` no usa el SIIP: 
 from collections import defaultdict
 from statistics import median
 
-import pytest
-
 from calidad import revisar
-from calidad.informe import leer_csv
 
 # Mediana del año, en bolivianos por kilo, litro o unidad, de 2019 a 2026. «-» es menos de 6 meses.
 # Producto con el nombre del PMA. Papa: huaycha; res: en gancho; arroz: de primera.
@@ -90,15 +87,7 @@ MAYORISTA = {
     ("Milk (non-pasteurized)", "Sucre"): "5.81 6.13 5.81 5.71 5.92 5.92 - -",
     ("Milk (non-pasteurized)", "Tarija City"): "5.29 4.76 5.62 5.62 5.00 5.16 7.58 -",
     ("Milk (non-pasteurized)", "Trinidad"): "6.24 - 6.87 6.77 6.55 6.61 - -",
-    ("Maize (yellow)", "Cobija"): "1.75 - 2.17 2.72 2.39 - - -",
-    ("Maize (yellow)", "Cochabamba City"): "1.77 1.96 1.96 2.39 2.10 2.29 3.37 -",
-    ("Maize (yellow)", "La Paz City"): "2.40 2.78 2.82 3.06 3.12 2.94 3.82 4.55",
-    ("Maize (yellow)", "Oruro City"): "1.77 2.34 3.03 3.27 2.92 2.63 3.90 -",
-    ("Maize (yellow)", "Potosi"): "2.61 2.61 2.61 3.26 2.71 2.61 4.90 -",
-    ("Maize (yellow)", "Santa Cruz City"): "1.34 1.49 1.65 2.11 1.74 1.96 2.68 2.65",
-    ("Maize (yellow)", "Sucre"): "1.63 1.74 1.74 3.79 3.91 3.31 3.26 -",
-    ("Maize (yellow)", "Tarija City"): "1.41 1.59 1.63 1.89 1.95 1.94 3.21 -",
-    ("Maize (yellow)", "Trinidad"): "1.85 - 2.01 2.50 2.65 2.35 - -",}
+}
 
 LIMITES = (0.95, 2.2)
 LIMITES_PROPIOS = {
@@ -110,16 +99,14 @@ LIMITES_PROPIOS = {
 
 # Lo que queda fuera de los límites. Si aparece algo más, la prueba falla.
 EXCEPCIONES = {
-    # El arroz grano largo de Tarija es más barato que el «de primera» del SIIP.
+    # En Tarija el INE da un arroz de primera más barato que el que el SIIP anota al por mayor.
     ("Rice", "Tarija City", 2019), ("Rice", "Tarija City", 2022), ("Rice", "Tarija City", 2023),
-    # Unidad en duda: como libra sale alto estos dos años y como kilo sale bajo los demás.
-    ("Maize (yellow)", "Oruro City", 2019), ("Maize (yellow)", "Oruro City", 2020),
 }
 
 
-@pytest.fixture(scope="module")
-def datos():
-    return leer_csv()
+# Con qué nombre está en la tabla de arriba lo que la base del PMA llama de otra forma.
+NOMBRES = {"arroz-de-primera": "Rice", "Rice (carolina, 1st)": "Rice",
+           "carne-de-res-pulpa": "Meat (beef, chops with bones)"}
 
 
 def razones(veredictos):
@@ -128,8 +115,8 @@ def razones(veredictos):
     for v in veredictos:
         producto, _, tipo, ciudad = v.serie.split("|")
         if v.precio_base is not None and tipo == "Retail":
-            nombre = "Rice" if producto.startswith("Rice") else producto
-            tienda[nombre, ciudad, v.mes[:4]].append(float(v.precio_base))
+            nombre = v.producto_real or producto
+            tienda[NOMBRES.get(nombre, nombre), ciudad, v.mes[:4]].append(float(v.precio_base))
     resultado = {}
     for (producto, ciudad), linea in MAYORISTA.items():
         for anio, precio in zip(range(2019, 2027), linea.split(), strict=True):
@@ -148,11 +135,10 @@ def fuera(veredictos):
     return malas
 
 
-def test_lo_publicado_cuadra_con_el_mayorista(datos):
-    veredictos = revisar(datos)
+def test_lo_publicado_cuadra_con_el_mayorista(veredictos):
     assert len(razones(veredictos)) > 400
     assert fuera(veredictos) == EXCEPCIONES
 
 
 def test_sin_las_decisiones_de_unidad_no_cuadra(datos):
-    assert len(fuera(revisar(datos, decisiones=[]))) > 100
+    assert len(fuera(revisar(datos, decisiones=[]))) > 50

@@ -10,6 +10,7 @@ Reglas, en orden:
    ciudades.
 4. Si ese dia fallo una parte grande de los datos, se aparta el dia entero: los que parecen bien pueden
    estar corridos tambien.
+5. Si un mes tiene dias apartados, tambien se aparta su promedio: el que publica la fuente ya los trae sumados.
 """
 
 from collections import defaultdict
@@ -27,6 +28,7 @@ LEJOS_DE_SU_HISTORIA = "lejos_de_su_historia"
 LEJOS_DE_LO_CERCANO = "lejos_de_los_dias_cercanos"
 SIN_COMPARACION = "sin_comparacion"
 DIA_MEZCLADO = "dia_con_datos_mezclados"
+PROMEDIO_CON_DIAS_MALOS = "promedio_con_dias_malos"
 
 
 def _numero(mes):
@@ -72,6 +74,12 @@ def revisar_dias(dias, meses):
         elif _esta_lejos(precio, median(antes)):
             apartados[clave] = LEJOS_DE_SU_HISTORIA
     return _con_dias_enteros(dias, apartados)
+
+
+def promedios_con_dias_malos(meses, dias_apartados):
+    """{clave: motivo} de los promedios de `meses` que incluyen algun dia apartado."""
+    tocados = {(producto, ciudad, dia.replace(day=1)) for producto, ciudad, dia in dias_apartados}
+    return dict.fromkeys(tocados & meses.keys(), PROMEDIO_CON_DIAS_MALOS)
 
 
 def revisar_dias_sin_meses(dias):

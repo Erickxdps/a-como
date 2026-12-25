@@ -1,20 +1,22 @@
-"""La limpieza contra la unidad que declaran el INE y la FAO, dato por dato."""
+"""La unidad de cada precio publicado contra la que declaran el INE y la FAO, dato por dato."""
+
+from collections import Counter
 
 import pytest
 
-from calidad import revisar
-from calidad.informe import leer_csv
-from calidad.oficial import _meses, comprobar
+from calidad.modelo import numero_de_mes
+from calidad.oficial import comprobar, originales
 
 
-def test_lee_los_tramos_de_meses():
-    assert list(_meses("2018-11:2019-01 2020-05")) == ["2018-11", "2018-12", "2019-01", "2020-05"]
+def test_lee_las_series_originales():
+    pollo, = [o for o in originales()["La Paz City"] if o.producto == "Carne de pollo entero"]
+    assert str(pollo.precios[numero_de_mes("2025-11")]) == "24.70"
+    assert len(originales()) == 9
 
 
 @pytest.fixture(scope="module")
-def resultado():
-    datos = leer_csv()
-    return comprobar(datos, revisar(datos))
+def resultado(datos, veredictos):
+    return comprobar(datos, veredictos)
 
 
 def test_todo_lo_publicado_tiene_la_unidad_oficial(resultado):
@@ -23,4 +25,10 @@ def test_todo_lo_publicado_tiene_la_unidad_oficial(resultado):
 
 
 def test_sin_la_limpieza_uno_de_cada_siete_estaria_mal(resultado):
-    assert (resultado["comparados"], resultado["mal_en_la_fuente"]) == (12_393, 1_820)
+    assert (resultado["comparados"], resultado["mal_en_la_fuente"]) == (12_956, 1_831)
+
+
+def test_los_meses_que_no_son_los_suyos_se_encuentran_solos(veredictos):
+    """La exploracion a mano hallo noviembre de 2025 en las nueve ciudades y julio de 2026 en Santa Cruz."""
+    solos = Counter(v.mes for v in veredictos if "no son los que publicaron" in v.detalle)
+    assert solos == {"2025-11": 88, "2026-07": 12}

@@ -16,7 +16,18 @@ CONTENIDO = {
     "3 libras": Decimal("1.38"),
     "media cuartilla": Decimal("1.4375"),
     "400 g": Decimal("0.4"),
+    "250 g": Decimal("0.25"),
     "2 litros": Decimal("2"),
+}
+
+# Los productos del catálogo que la base del PMA llama con el nombre de otro, y su familia.
+FAMILIA_DEL_CATALOGO = {
+    "arroz-de-primera": "Rice",
+    "arroz-de-segunda": "Rice",
+    "papa-holandesa": "Potatoes",
+    "papa-imilla-negra": "Potatoes",
+    "carne-de-res-pulpa": "Meat (beef, chops with bones)",
+    "mote": "Maize",
 }
 
 # Cómo escribe la fuente cada unidad.
@@ -53,6 +64,18 @@ class Veredicto:
     motivo: str
     detalle: str
     gemela: str | None
+    producto_real: str = ""  # nombre corto del catálogo, si la fuente llama con otro nombre a este producto
+
+
+def familia(producto: str) -> str:
+    """Todos los arroces van juntos y todas las papas también; la res y el pollo no."""
+    producto = FAMILIA_DEL_CATALOGO.get(producto, producto)
+    return producto if producto.startswith("Meat") else producto.split(" (")[0]
+
+
+def numero_de_mes(mes: str) -> int:
+    """"2018-09" -> meses contados desde el año 0, para poder restar."""
+    return int(mes[:4]) * 12 + int(mes[5:7]) - 1
 
 
 def a_unidad_base(precio: Decimal, unidad: str) -> Decimal:
