@@ -110,7 +110,7 @@ export function graficoLinea(caja, serie, { titulo, marcas = [], porDia = false 
   function pintar() {
     ancho = marco.clientWidth;
     if (!ancho) return;
-    const alto = porDia ? 230 : ancho < 520 ? 290 : 400;
+    const alto = porDia ? 210 : ancho < 520 ? 245 : 400;
     const util = ancho - MARGEN.izquierda - MARGEN.derecha;
     base = alto - MARGEN.abajo;
     // Las columnas ocupan una casilla; los puntos de una linea van de borde a borde.

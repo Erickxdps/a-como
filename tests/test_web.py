@@ -12,6 +12,7 @@ def test_la_pagina_abre_con_politica_estricta(client, con_precios):
     assert r.status_code == 200
     politica = r["Content-Security-Policy"]
     assert "default-src 'none'" in politica and "unsafe" not in politica
+    assert "frame-ancestors 'none'" in politica, "nadie puede meterla dentro de otra pagina"
     html = r.content.decode()
     assert 'data-instantanea="/api/v1/instantanea/"' in html
     assert not re.search(r"<style|\sstyle=|\son\w+=|<script(?![^>]*\bsrc=)", html), "nada escrito dentro del HTML"
@@ -35,6 +36,9 @@ def test_exportar_sitio(tmp_path, con_precios):
     locales = [u for u in re.findall(r'(?:src|href)="([^"#]+)"', html) if not u.startswith("http")]
     assert locales and all(not u.startswith("/") and (destino / u).is_file() for u in locales), locales
     assert json.loads((destino / "datos" / "instantanea.json").read_text())["ultimo_mes"] == "2025-12"
+    politica = re.search(r'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="(.+)">', html)[1]
+    assert "default-src 'none'" in politica and "unsafe" not in politica, "va antes de todo lo que se carga"
+    assert "frame-ancestors" not in politica, "dentro de la pagina el navegador no la acepta"
     call_command("exportar_sitio", destino)  # repetir no falla
 
 

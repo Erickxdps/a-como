@@ -1,16 +1,11 @@
-// La seccion "Al por mayor, dia a dia". Tiene su propio producto y su propia ciudad (El Alto solo existe
-// aqui), pero sigue a los de arriba cuando hay un equivalente.
-import { $, el, precioPintado } from "./dom.js";
-import { bs, diaCorto, enFrase, enLista, mesDelDia, nombreDia, nombreMes, numero, numeroDia, porCategoria, unidadDe } from "./datos.js";
+// La seccion "Al por mayor, dia a dia". Tiene su propio producto y su propia ciudad, pero sigue a los del
+// precio mes a mes cuando hay un equivalente.
+import { $, el, irA, precioPintado } from "./dom.js";
+import { bs, bsVenta, diaCorto, enFrase, enLista, mesDelDia, nombreDia, nombreMes, numero, numeroDia, porCategoria, unidadDe, ventaConArticulo } from "./datos.js";
 import { barrasCiudades, dibujar, filaCambio, filaSinCambio, opcion, opcionesPorGrupo, poner } from "./piezas.js";
 
 let datos = null;
 const estado = { producto: "", ciudad: "" };
-
-const conArticulo = (venta) => `${/^\S*(a|dad)(\s|$)/i.test(venta) ? "la" : "el"} ${venta}`;
-// La fuente cobra un quintal en bolivianos enteros. Aqui llega dividido por kilo y con dos decimales,
-// asi que al multiplicar de vuelta los centavos ya no son confiables y no se muestran.
-const precioVenta = (precio, p) => (p.contenido >= 10 ? `Bs\u00a0${numero(precio * p.contenido)}` : bs(precio * p.contenido));
 
 /** La linea corta del cartel principal. Null si no hay un producto al por mayor que sea el mismo. */
 export function lineaCartel(mayorista, producto, ciudad) {
@@ -19,10 +14,7 @@ export function lineaCartel(mayorista, producto, ciudad) {
   const u = mayorista.ultimo(serie);
   const texto = u.viejo ? `Al por mayor: sin datos nuevos desde ${nombreMes(u.mes)}`
     : `Al por mayor ${u.dia ? `el ${diaCorto(u.dia)}` : `en ${nombreMes(u.mes)}`}: ${bs(u.precio)} ${unidadDe(p).el}`;
-  return el("button", { type: "button", class: "cartel-mayor", onclick: () => {
-    $("mayor").scrollIntoView({ block: "start" });
-    $("t-mayor").focus({ preventScroll: true });
-  } }, el("span", null, texto));
+  return el("button", { type: "button", class: "cartel-mayor", onclick: () => irA("t-mayor") }, el("span", null, texto));
 }
 
 export function preparar(mayorista, producto, ciudad) {
@@ -58,7 +50,7 @@ function pintar() {
 
   if (!serie) {
     $("cartel-mayor").replaceChildren(el("p", { class: "cartel-nombre" }, p.nombre), el("p", { class: "cartel-vacio" }, "Sin precio"),
-      el("p", { class: "cartel-pie" }, `La fuente no lo trae en ${ciudad.nombre}.`));
+      el("p", { class: "cartel-pie" }, `No hay precio en ${ciudad.nombre}.`));
     $("cambios-mayor").replaceChildren();
     dibujar("grafico-dias", null);
     dibujar("grafico-mayor", null);
@@ -69,23 +61,22 @@ function pintar() {
   const u = datos.ultimo(serie), unidad = unidadDe(p);
   $("cartel-mayor").replaceChildren(
     el("p", { class: "cartel-nombre" }, p.nombre),
-    precioPintado(precioVenta(u.precio, p)),
-    el("p", { class: "carton-venta" }, conArticulo(p.venta)),
-    p.contenido !== 1 && el("p", { class: "carton-kilo" }, `${bs(u.precio)} ${unidad.el}`) || "",
-    el("p", { class: "cartel-pie" }, `en ${ciudad.nombre}, `, el("strong", null, u.cuando)),
+    precioPintado(bsVenta(u.precio, p)),
+    el("p", { class: "cartel-pie" }, `${ventaConArticulo(p.venta)} en ${ciudad.nombre}, `, el("strong", null, u.cuando)),
+    p.contenido !== 1 ? el("p", { class: "carton-kilo" }, `${bs(u.precio)} ${unidad.el}`) : "",
     u.viejo ? el("p", { class: "carton-viejo" }, `Sin datos nuevos desde ${nombreMes(u.mes)}. No es el precio de hoy.`) : "");
 
   const antes = serie.meses.en(u.mes - 12);
   const titulo = `Promedio de un año antes, por ${unidad.uno}`;
   $("cambios-mayor").replaceChildren(antes === null
-    ? filaSinCambio(titulo, `La fuente no trae ${nombreMes(u.mes - 12)}`)
-    : filaCambio(titulo, u.mes - 12, antes, u.precio, u.viejo ? `En ${nombreMes(u.mes)},` : "Ahora"));
+    ? filaSinCambio(titulo, `No hay precio de ${nombreMes(u.mes - 12)}`)
+    : filaCambio(titulo, u.mes - 12, antes, u.precio, u.viejo ? ` hasta ${nombreMes(u.mes)}` : ""));
 
   if (serie.dias) {
-    dibujar("grafico-dias", serie.dias, { titulo: `Día por día en ${nombreMes(u.mes)}, por ${unidad.uno}`, porDia: true });
+    dibujar("grafico-dias", serie.dias, { titulo: `Día por día ${mesDelDia(serie.dias.desde) === u.mes ? `en ${nombreMes(u.mes)}` : `desde el ${diaCorto(serie.dias.desde)}`}, por ${unidad.uno}`, porDia: true });
   } else {
     dibujar("grafico-dias", null);
-    $("grafico-dias").append(el("p", { class: "sin-dias" }, `La fuente no trae precios por día de ${enFrase(p.nombre)} en ${ciudad.nombre}. Lo más nuevo es el ${u.cuando}.`));
+    $("grafico-dias").append(el("p", { class: "sin-dias" }, `No hay precios por día de ${enFrase(p.nombre)} en ${ciudad.nombre}. Lo más nuevo es el ${u.cuando}.`));
   }
   dibujar("grafico-mayor", serie.meses.hasta(mesDelDia(datos.hoy) - 1), {
     titulo: `Promedio de cada mes al por mayor en ${ciudad.nombre}, por ${unidad.uno}`, marcas: antes === null ? [] : [u.mes - 12],
@@ -121,6 +112,6 @@ function pintarPlazas(p) {
   const nunca = datos.ciudades.filter((c) => !datos.serie(p.slug, c.slug)).map((c) => c.nombre);
   poner("nota-plazas", [
     atras.length && `Con un último dato más viejo: ${enLista(atras)}.`,
-    nunca.length && `La fuente no lo trae en ${enLista(nunca)}.`,
+    nunca.length && `No hay precio en ${enLista(nunca)}.`,
   ].filter(Boolean).join(" "));
 }

@@ -35,3 +35,10 @@ export function flecha(sentido) {
 export function abreEnlace(url) {
   return /^https?:\/\//i.test(String(url)) ? url : null;
 }
+
+/** Lleva la vista y el foco a un titulo o a un control, sin tocar la direccion. */
+export function irA(id) {
+  const destino = $(id);
+  destino.scrollIntoView({ block: destino.matches("select") ? "center" : "start" });
+  destino.focus({ preventScroll: true });
+}

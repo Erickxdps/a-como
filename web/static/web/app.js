@@ -1,16 +1,22 @@
 // Une los datos con la pagina: guarda que se eligio y vuelve a escribir cada seccion.
-import { $, abreEnlace, el, precioPintado } from "./dom.js";
-import { anioDe, aMes, bs, cantidad, cargar, comparar, enFrase, enLista, nombreDia, nombreMes, numero, referencias, unidadDe } from "./datos.js";
-import { barrasCiudades, dibujar, filaCambio, filaSinCambio, opcion, opcionesPorGrupo, poner } from "./piezas.js";
+import { $, abreEnlace, el, irA, precioPintado } from "./dom.js";
+import { anioDe, aMes, bs, cantidad, cargar, comparar, descontarInflacion, enFrase, enLista, nombreDia, nombreMes, numero, porCategoria, referencias, unidadDe } from "./datos.js";
+import { barrasCiudades, dibujar, filaCambio, filaSinCambio, opcion, opcionesConRecientes, poner } from "./piezas.js";
+import * as hoy from "./hoy.js";
 import * as mayorista from "./mayorista.js";
 import * as canasta from "./canasta.js";
 
 let datos;
-const estado = { producto: "", ciudad: "", cantidades: new Map(), malas: new Set(), esEjemplo: true, guardada: false };
+const estado = {
+  producto: "", ciudad: "", enBolivianosDeHoy: false,
+  cantidades: new Map(), malas: new Set(), esEjemplo: true, guardada: false, canastaDe: "", // la ciudad con que se armo la lista
+};
 
 const nombreCiudad = (slug) => datos.ciudad(slug)?.nombre || slug;
 
-/* ---------- 1. A como esta ---------- */
+const ancha = () => matchMedia("(min-width: 62rem)").matches;
+
+/* ---------- Mes a mes ---------- */
 
 function pintarPrecio(p, serie) {
   const cartel = $("cartel"), u = unidadDe(p), ciudad = nombreCiudad(estado.ciudad);
@@ -24,12 +30,15 @@ function pintarPrecio(p, serie) {
       el("p", { class: "cartel-pie" }, `en ${ciudad}`));
     const otras = datos.ciudades.filter((c) => datos.serie(p.slug, c.slug));
     $("cambios").replaceChildren(el("div", { class: "sin-serie" },
-      el("dt", null, `La fuente no trae ${enFrase(p.nombre)} en ${ciudad}.`),
+      el("dt", null, datos.todoApartado(p.slug, estado.ciudad)
+        ? `La fuente trae ${enFrase(p.nombre)} en ${ciudad}, pero todos sus precios son dudosos y los apartamos.`
+        : `La fuente no trae ${enFrase(p.nombre)} en ${ciudad}.`),
       el("dd", null, "Sí hay precio en:"),
       el("dd", { class: "opciones" }, otras.map((c) =>
         el("button", { type: "button", class: "boton", onclick: () => { elegir({ ciudad: c.slug }); $("ciudad").focus(); } }, c.nombre)))));
     poner("contexto", "");
     poner("nota-serie", "");
+    $("monedas").hidden = true;
     dibujar("grafico-precio", null);
     return;
   }
@@ -41,41 +50,50 @@ function pintarPrecio(p, serie) {
     el("p", { class: "cartel-pie" }, `${u.el} en ${ciudad}, `, el("strong", null, viejo ? `último dato: ${nombreMes(mes)}` : nombreMes(mes))),
     mayorista.lineaCartel(datos.mayorista, p, estado.ciudad) || "");
 
-  const puntos = referencias(serie, mes);
+  // El indice de precios lleva todo a bolivianos del ultimo mes que tienen a la vez el indice y los precios.
+  const ipc = datos.indicador("ipc"), base = Math.min(ipc?.ultimo ?? 0, datos.ultimoMes);
+  const real = ipc?.en(mes) && ipc.en(base) ? descontarInflacion(serie, ipc, base) : null;
+  const deHoy = Boolean(real) && estado.enBolivianosDeHoy, vista = deHoy ? real : serie;
+  $("monedas").hidden = !real;
+  $("moneda-epoca").setAttribute("aria-pressed", String(!deHoy));
+  $("moneda-hoy").setAttribute("aria-pressed", String(deHoy));
+  $("moneda-hoy").textContent = `de ${nombreMes(base)}`;
+
+  const puntos = referencias(vista, mes);
   $("cambios").replaceChildren(...puntos.map((r) => r.mes === null
     ? filaSinCambio(r.titulo, "No hay precio para comparar")
-    : filaCambio(r.titulo, r.mes, serie.en(r.mes), ahora, viejo ? `En ${nombreMes(mes)},` : undefined)));
-  poner("contexto", fraseIndicadores(puntos[0].mes, mes));
+    : filaCambio(r.titulo, r.mes, vista.en(r.mes), vista.en(mes), viejo ? ` hasta ${nombreMes(mes)}` : "",
+      deHoy && r.mes !== base ? `en bolivianos de ${nombreMes(base)}; se pagaba ${bs(serie.en(r.mes))}` : "")));
+  poner("contexto", !deHoy ? fraseInflacion(ipc, puntos[0].mes, mes) : [
+    `Antes, con los mismos billetes se compraba más. Para comparar parejo, cada precio viejo se lleva a lo que valdría en ${nombreMes(base)}, según cuánto subieron desde entonces todos los precios del país (${ipc.nombre}).`,
+    mes !== base && bs(vista.en(mes)) !== bs(ahora) && `Los ${bs(ahora)} de ${nombreMes(mes)} equivalen a ${bs(vista.en(mes))}.`,
+  ].filter(Boolean).join(" "));
 
-  dibujar("grafico-precio", serie.hasta(datos.ultimoMes), {
-    titulo: `Precio de ${enFrase(p.nombre)} en ${ciudad}, por ${u.uno}`,
+  dibujar("grafico-precio", vista.hasta(datos.ultimoMes), {
+    titulo: `Precio de ${enFrase(p.nombre)} en ${ciudad}, por ${u.uno}${deHoy ? `, en bolivianos de ${nombreMes(base)}` : ""}`,
     marcas: puntos.map((r) => r.mes).filter((m) => m !== null),
   });
 
   const notas = [];
   if (p.nota) notas.push(p.nota);
-  if (mes < datos.ultimoMes) notas.push(`El último precio de esta serie es de ${nombreMes(mes)}; después la fuente no trae más.`);
+  if (serie.fuenteHasta > mes) notas.push(`El último precio confiable de esta serie es de ${nombreMes(mes)}: los que la fuente trae después, hasta ${nombreMes(serie.fuenteHasta)}, son dudosos.`);
+  else if (mes < datos.ultimoMes) notas.push(`El último precio de esta serie es de ${nombreMes(mes)}; después la fuente no trae más.`);
   if (serie.apartados) notas.push(serie.apartados === 1 ? "Apartamos 1 precio dudoso de esta serie." : `Apartamos ${numero(serie.apartados)} precios dudosos de esta serie.`);
   if (serie.convertidos) notas.push(serie.convertidos === 1 ? "Corregimos la unidad de 1 precio." : `Corregimos la unidad de ${numero(serie.convertidos)} precios.`);
+  // Si el producto tiene nota propia, ahi ya dice como lo llama la base.
+  if (serie.renombrados && !p.nota) notas.push(serie.renombrados === 1 ? "En 1 mes la base lo trae con el nombre de otro producto." : `En ${numero(serie.renombrados)} meses la base lo trae con el nombre de otro producto.`);
   poner("nota-serie", notas.join(" "));
 }
 
-/** Pone el cambio al lado de la inflacion y del dolar, si esos indicadores vinieron. */
-function fraseIndicadores(antes, ahora) {
-  if (antes === null) return "";
-  const frases = [], ipc = datos.indicador("ipc"), dolar = datos.indicador("dolar");
-  if (ipc?.en(antes) > 0 && ipc.en(ahora) > 0) {
-    const c = comparar(ipc.en(antes), ipc.en(ahora));
-    const que = { sube: `subieron ${c.porcentaje}`, baja: `bajaron ${c.porcentaje}`, igual: "casi no se movieron" }[c.sentido];
-    frases.push(`En ese año, todos los precios del país en conjunto (${ipc.nombre}) ${que}.`);
-  }
-  if (dolar?.en(antes) > 0 && dolar.en(ahora) > 0) {
-    frases.push(`El dólar (${dolar.nombre}) pasó de ${bs(dolar.en(antes))} a ${bs(dolar.en(ahora))}.`);
-  }
-  return frases.join(" ");
+/** Pone el cambio de un anio al lado del de todos los precios del pais. */
+function fraseInflacion(ipc, antes, ahora) {
+  if (antes === null || !(ipc?.en(antes) > 0 && ipc.en(ahora) > 0)) return "";
+  const c = comparar(ipc.en(antes), ipc.en(ahora));
+  const que = { sube: `subieron ${c.porcentaje}`, baja: `bajaron ${c.porcentaje}`, igual: "casi no se movieron" }[c.sentido];
+  return `En ese año, todos los precios del país (${ipc.nombre}) ${que}.`;
 }
 
-/* ---------- 2. Donde esta mas barato ---------- */
+/* ---------- Donde esta mas barato ---------- */
 
 function pintarCiudades(p) {
   const u = unidadDe(p);
@@ -94,7 +112,7 @@ function pintarCiudades(p) {
   const { barata, cara } = barrasCiudades("lista-ciudades", filas, estado.ciudad, (ciudad) => elegir({ ciudad }));
 
   if (filas.length === 1) {
-    poner("resumen-ciudades", `Para ${enFrase(p.nombre)} la fuente solo trae ${barata.ciudad.nombre}: ${bs(barata.precio)} ${u.el} en ${nombreMes(mes)}. No hay con qué comparar.`);
+    poner("resumen-ciudades", `Para ${enFrase(p.nombre)} solo hay precio en ${barata.ciudad.nombre}: ${bs(barata.precio)} ${u.el} en ${nombreMes(mes)}. No hay con qué comparar.`);
   } else if (barata.precio === cara.precio) {
     poner("resumen-ciudades", `${p.nombre} en el mercado, ${nombreMes(mes)}: el precio es el mismo en todas, ${bs(barata.precio)} ${u.el}.`);
   } else {
@@ -102,15 +120,17 @@ function pintarCiudades(p) {
   }
 
   const sin = todas.filter((f) => f.serie.en(mes) === null).map((f) => `${f.c.nombre} (último precio: ${nombreMes(f.serie.ultimo)})`);
-  const nunca = datos.ciudades.filter((c) => !datos.serie(p.slug, c.slug)).map((c) => c.nombre);
+  const sinSerie = datos.ciudades.filter((c) => !datos.serie(p.slug, c.slug)), dudosas = sinSerie.filter((c) => datos.todoApartado(p.slug, c.slug));
+  const nunca = sinSerie.filter((c) => !dudosas.includes(c)), nombres = (ciudades) => enLista(ciudades.map((c) => c.nombre));
   poner("nota-ciudades", [
     filas.length > 1 && "Toca una ciudad para ver su historia.",
     sin.length && `Sin dato en ${nombreMes(mes)}: ${enLista(sin)}.`,
-    nunca.length && `La fuente no trae este producto en ${enLista(nunca)}.`,
+    nunca.length && `La fuente no trae este producto en ${nombres(nunca)}.`,
+    dudosas.length && `En ${nombres(dudosas)} lo trae, pero todos sus precios son dudosos y los apartamos.`,
   ].filter(Boolean).join(" "));
 }
 
-/* ---------- 3. Con Bs 100 ---------- */
+/* ---------- Con Bs 100 ---------- */
 
 function pintarCien(p, serie) {
   const seccion = $("lista-cien");
@@ -153,32 +173,51 @@ function pintarCien(p, serie) {
   poner("nota-cien", `${porCuadro === 1 ? `Cada cuadro es 1 ${u.uno}` : `Cada cuadro son ${numero(porCuadro)} ${u.varios}`}. Se compara el mismo mes de cada año, o el más cercano con precio.`);
 }
 
-/* ---------- 4. Mi canasta ---------- */
+/* ---------- Mi canasta ---------- */
 
+const pasoDe = (p) => (p.unidad === "unidad" ? 10 : 1);
+
+/** Solo se listan los productos que ya estan en la canasta; el resto espera en "Agregar otro producto". */
 function armarCanasta() {
-  const grupos = [...datos.categorias].map(([nombre, productos]) => el("fieldset", null,
-    el("legend", null, nombre),
-    productos.map((p) => {
-      const u = unidadDe(p), id = `cuanto-${p.slug}`, salto = p.unidad === "unidad" ? 10 : 1;
-      const campo = el("input", {
-        id, type: "text", inputmode: "decimal", autocomplete: "off", maxlength: 8, "data-producto": p.slug,
-        "aria-describedby": `${id}-precio`, oninput: (e) => cambiarCantidad(p.slug, e.target.value),
-      });
-      const mover = (signo) => () => {
-        const v = Math.max(0, Math.min(canasta.MAXIMO, (canasta.leerCantidad(campo.value) || 0) + signo * salto));
-        campo.value = escribirCantidad(v);
-        cambiarCantidad(p.slug, campo.value);
-      };
-      return el("div", { class: "renglon" },
-        el("label", { for: id }, p.nombre, el("span", { class: "solo-lector" }, `, ${u.varios} al mes`)),
-        el("p", { class: "renglon-precio", id: `${id}-precio` }),
-        el("div", { class: "pasos" },
-          el("button", { type: "button", "aria-label": `Quitar ${salto} de ${p.nombre}`, onclick: mover(-1) }, "−"),
-          campo,
-          el("button", { type: "button", "aria-label": `Agregar ${salto} de ${p.nombre}`, onclick: mover(1) }, "+")),
-        el("span", { class: "renglon-unidad", "aria-hidden": "true" }, u.corta));
-    })));
-  $("productos-canasta").replaceChildren(...grupos);
+  const enLaLista = datos.productos.filter((p) => estado.cantidades.has(p.slug));
+  $("productos-canasta").replaceChildren(...enLaLista.map(renglon));
+  const libres = datos.productos.filter((p) => !estado.cantidades.has(p.slug));
+  $("agregar").closest("div").hidden = !libres.length;
+  $("agregar").replaceChildren(el("option", { value: "" }, "Elegir…"),
+    ...opcionesConRecientes(porCategoria(libres), (p) => datos.reciente(p.slug, estado.ciudad), `Sin datos recientes en ${nombreCiudad(estado.ciudad)}`));
+  estado.canastaDe = estado.ciudad;
+}
+
+function renglon(p) {
+  const u = unidadDe(p), id = `cuanto-${p.slug}`, salto = pasoDe(p);
+  const campo = el("input", {
+    id, type: "text", inputmode: "decimal", autocomplete: "off", maxlength: 8, "data-producto": p.slug,
+    "aria-describedby": `${id}-precio`, oninput: (e) => cambiarCantidad(p.slug, e.target.value),
+  });
+  const mover = (signo) => () => {
+    const v = Math.max(0, Math.min(canasta.MAXIMO, (canasta.leerCantidad(campo.value) || 0) + signo * salto));
+    campo.value = escribirCantidad(v);
+    cambiarCantidad(p.slug, campo.value);
+  };
+  return el("div", { class: "renglon" },
+    el("label", { for: id }, p.nombre, el("span", { class: "solo-lector" }, `, ${u.varios} al mes`)),
+    el("p", { class: "renglon-precio", id: `${id}-precio` }),
+    el("div", { class: "pasos" },
+      el("button", { type: "button", "aria-label": `Quitar ${salto} de ${p.nombre}`, onclick: mover(-1) }, "−"),
+      campo,
+      el("button", { type: "button", "aria-label": `Agregar ${salto} de ${p.nombre}`, onclick: mover(1) }, "+")),
+    el("span", { class: "renglon-unidad", "aria-hidden": "true" }, u.corta));
+}
+
+function agregarProducto(slug) {
+  if (!slug) return;
+  estado.cantidades.set(slug, pasoDe(datos.producto(slug)));
+  estado.esEjemplo = false;
+  estado.guardada = canasta.guardar(estado.cantidades);
+  armarCanasta();
+  llenarCampos();
+  pintarCanasta();
+  $(`cuanto-${slug}`).focus();
 }
 
 const escribirCantidad = (v) => String(Math.round(v * 100) / 100).replace(".", ",");
@@ -203,18 +242,24 @@ function ponerCanasta(cantidades, esEjemplo) {
   estado.cantidades = cantidades;
   estado.esEjemplo = esEjemplo;
   estado.malas.clear();
+  armarCanasta();
   llenarCampos();
   pintarCanasta();
 }
 
 function pintarCanasta() {
+  if (estado.canastaDe !== estado.ciudad) {
+    if (estado.esEjemplo) estado.cantidades = canasta.canastaEjemplo(datos, estado.ciudad);
+    armarCanasta();
+    llenarCampos();
+  }
   const ciudad = nombreCiudad(estado.ciudad);
   const c = canasta.cuenta(datos, estado.ciudad, estado.cantidades);
   poner("estado-canasta", estado.esEjemplo
-    ? "Esta es una canasta de ejemplo. Cambia las cantidades por las tuyas."
+    ? "Es un ejemplo: pon tus cantidades."
     : `Esta es tu canasta.${estado.guardada ? " Queda guardada en este navegador." : " Este navegador no deja guardarla: se pierde al cerrar."}`);
 
-  for (const p of datos.productos) {
+  for (const p of datos.productos.filter((x) => estado.cantidades.has(x.slug))) {
     const id = `cuanto-${p.slug}`, cuanto = estado.cantidades.get(p.slug) || 0, mala = estado.malas.has(p.slug);
     const serie = datos.serie(p.slug, estado.ciudad), precio = serie?.en(c.mes) ?? null, u = unidadDe(p);
     const nota = $(`${id}-precio`);
@@ -227,7 +272,8 @@ function pintarCanasta() {
     if (!mala && precio !== null && cuanto) nota.append(" ", el("strong", null, `= ${bs(precio * cuanto)}`));
   }
 
-  const faltan = c.faltan.map(({ producto, serie }) => el("li", null, `${producto.nombre}: ${serie ? `el último precio es de ${nombreMes(serie.ultimo)}` : "la fuente no lo trae en esta ciudad"}.`));
+  const faltan = c.faltan.map(({ producto, serie }) => el("li", null, `${producto.nombre}: ${serie ? `el último precio es de ${nombreMes(serie.ultimo)}`
+    : datos.todoApartado(producto.slug, estado.ciudad) ? "apartamos todos sus precios en esta ciudad por dudosos" : "la fuente no lo trae en esta ciudad"}.`));
   for (const slug of estado.malas) faltan.push(el("li", null, `${datos.producto(slug).nombre}: la cantidad no es un número válido.`));
   $("faltan").hidden = !faltan.length;
   $("faltan").replaceChildren(el("p", null, "Queda fuera de la suma:"), el("ul", null, faltan));
@@ -236,7 +282,7 @@ function pintarCanasta() {
     const vacia = !c.pedidos.length;
     $("cartel-total").replaceChildren(
       el("p", { class: "cartel-nombre" }, vacia ? "Canasta vacía" : "Sin total"),
-      el("p", { class: "cartel-pie" }, vacia ? "Pon alguna cantidad para ver cuánto cuesta." : `Ningún producto elegido tiene precio reciente en ${ciudad}.`));
+      el("p", { class: "cartel-pie" }, vacia ? "Agrega un producto para ver cuánto cuesta." : `Ningún producto elegido tiene precio reciente en ${ciudad}.`));
     $("total-fijo").textContent = vacia ? "Canasta vacía" : "Sin total";
     $("cambios-canasta").replaceChildren();
     poner("nota-canasta", "");
@@ -264,71 +310,83 @@ function pintarCanasta() {
     (c.suman.length > 1 && ultimoEnEntrar.serie.primero === c.linea.desde ? `, cuando aparece el primer precio de ${enFrase(ultimoEnEntrar.producto.nombre)}.` : "."));
 }
 
-/* ---------- 5. Lo que la fuente tenia mal ---------- */
+/* ---------- Lo que la fuente tenia mal ---------- */
+
+/** La prueba de la limpieza: dos barras a la misma escala, una con lo que habia y otra con lo que se publica. */
+function pintarComprobacion(c) {
+  const claves = ["comparados", "mal_en_la_fuente", "publicados", "bien_publicados"];
+  const sirve = claves.every((k) => Number.isFinite(c?.[k])) && c.comparados > 0 && c.publicados > 0;
+  $("comprobacion").hidden = !sirve;
+  if (!sirve) return;
+  const barra = (titulo, total, mal) => {
+    const bien = total - mal, tira = el("span", { class: "prueba-barra", "aria-hidden": "true" });
+    for (const [clase, cuantos] of [["bien", bien], ["mal", mal]]) {
+      if (!cuantos) continue;
+      const parte = el("i", { class: clase });
+      parte.style.width = `${(cuantos / c.comparados) * 100}%`;
+      tira.append(parte);
+    }
+    return el("li", null, el("strong", null, titulo), tira,
+      el("span", { class: "prueba-texto" }, el("span", null, `${numero(bien)} con la unidad correcta`),
+        el("span", { class: "prueba-mal" }, mal ? `${numero(mal)} mal` : "ninguno mal")));
+  };
+  const mal = c.publicados - c.bien_publicados;
+  $("comprobacion").replaceChildren(
+    el("p", { class: "prueba-frase" }, `De ${numero(c.comparados)} precios que se pueden comprobar, la base tenía mal la unidad en ${numero(c.mal_en_la_fuente)}.`),
+    el("p", null, `Son los que repiten el número que publicó el INE o la FAO, que sí dicen por qué cantidad es cada precio. De ese grupo publicamos ${numero(c.publicados)}, ${mal ? `con ${numero(mal)} todavía mal` : "todos con la unidad correcta"}. Los demás no se pueden comprobar así.`),
+    el("ul", null, barra("Como venía en la base", c.comparados, c.mal_en_la_fuente), barra("Como se publica aquí", c.publicados, mal)));
+}
 
 function tablaCaso(e) {
   const meses = Array.isArray(e?.meses) ? e.meses : [];
   if (!meses.length) return null;
   const conOtra = Array.isArray(e.otra) && e.otra.some((v) => v !== null);
+  // La marca va en las filas que hay que mirar: "el mismo" si los numeros son iguales; cualquier otra, si no.
+  const marca = e.marca || "el mismo", buscaIguales = marca === "el mismo";
   const precio = (v) => (v === null || v === undefined ? "sin dato" : numero(v, 2));
   return el("table", { class: "tabla-caso" },
-    el("caption", null, "Bolivianos, tal como venían en la fuente"),
+    el("caption", null, marca === "corregido" ? "Bolivianos: como venían en la base y ya corregidos" : "Precio en bolivianos"),
     el("thead", null, el("tr", null, el("th", { scope: "col" }, "Mes"), el("th", { scope: "col" }, e.etiqueta_fuente || "En la fuente"),
       conOtra && el("th", { scope: "col" }, e.etiqueta_otra || "Otra serie"))),
     el("tbody", null, meses.map((m, i) => {
-      const v = e.fuente?.[i], otro = conOtra ? e.otra[i] : null;
-      const igual = conOtra && v !== null && v !== undefined && v === otro;
-      return el("tr", { class: igual && "igual" },
+      const v = e.fuente?.[i] ?? null, otro = conOtra ? e.otra[i] ?? null : null;
+      const senal = conOtra && v !== null && otro !== null && (v === otro) === buscaIguales ? marca : "";
+      return el("tr", { class: senal && "igual" },
         el("th", { scope: "row" }, nombreMes(aMes(m))),
         el("td", null, el("span", { class: "valor" }, precio(v))),
-        conOtra && el("td", null, el("span", { class: "valor" }, precio(otro)), igual && el("span", { class: "mismo" }, "el mismo")));
+        conOtra && el("td", null, el("span", { class: "valor" }, precio(otro)), senal && " ", senal && el("span", { class: "mismo" }, senal)));
     })));
 }
 
 function pintarErrores() {
   const q = datos.calidad, casos = Array.isArray(q.casos) ? q.casos : [];
-  // Va primero el caso que mejor se ve: dos series con el mismo numero.
-  const coincide = (c) => (c.ejemplo?.otra || []).filter((v, i) => v !== null && v === c.ejemplo.fuente?.[i]).length;
-  const principal = casos.find((c) => coincide(c) > 1) || casos.find((c) => c.ejemplo) || casos[0];
-  const texto = (c) => [c.detalle, c.datos && !String(c.detalle).includes(c.datos) ? `Precios afectados: ${numero(c.datos)}.` : ""].filter(Boolean).join(" ");
-  const otros = casos.filter((c) => c !== principal);
-  $("casos").replaceChildren(...[
-    principal && el("div", { class: "caso" },
-      el("div", null, el("h3", null, principal.titulo), el("p", null, texto(principal)),
-        coincide(principal) > 1 && el("p", null, "Dos series distintas no repiten el mismo precio hasta el último centavo, mes tras mes. Una es copia de la otra, y la copia no se publica.")),
-      tablaCaso(principal.ejemplo)),
-    otros.length > 0 && el("div", { class: "otros-casos" }, el("h3", null, "Otros errores que encontramos"),
-      otros.map((c) => el("details", null, el("summary", null, c.titulo),
-        el("div", { class: "caso" }, el("p", null, texto(c)), tablaCaso(c.ejemplo))))),
-  ].filter(Boolean));
+  pintarComprobacion(q.comprobacion);
+  $("casos").replaceChildren(...(casos.length ? [el("h3", null, "Los casos más raros"),
+    ...casos.map((c, i) => el("details", { open: i === 0 && ancha() }, el("summary", null, c.titulo),
+      el("div", { class: "caso" }, el("p", null, c.detalle), tablaCaso(c.ejemplo))))] : []));
 
-  const cifras = [["leidos", "precios leídos de la fuente"], ["publicados", "publicados en esta página"],
-    ["apartados", "apartados por dudosos"], ["sin_usar", "sin usar: son al por mayor o repiten un producto con otra etiqueta"]]
-    .filter(([clave]) => Number.isFinite(q[clave]));
-  $("cifras").replaceChildren(...cifras.map(([clave, que]) => el("div", null, el("dt", null, que), el("dd", null, numero(q[clave])))));
+  const hay = (...claves) => claves.every((k) => Number.isFinite(q[k]));
   poner("nota-cifras", [
-    "Son las cuentas de la fuente de precios de mercado.",
-    q.leidos === q.publicados + q.apartados + q.sin_usar && "Los leídos son la suma de los otros tres.",
-    Number.isFinite(q.convertidos) && (q.convertidos
-      ? `Corregidos: ${numero(q.convertidos)} de los publicados tenían la unidad mal puesta.`
-      : "Corregidos: ninguno de los publicados tenía la unidad mal puesta."),
+    hay("leidos", "publicados", "apartados", "sin_usar") &&
+      `De los ${numero(q.leidos)} precios de la base mes a mes, ${numero(q.publicados)} se publican, ${numero(q.apartados)} se apartaron por dudosos y ${numero(q.sin_usar)} no se usan porque son al por mayor o repetidos.`,
+    hay("convertidos", "renombrados") && `Entre los publicados, a ${numero(q.convertidos)} les corregimos la unidad y a ${numero(q.renombrados)} el nombre del producto.`,
   ].filter(Boolean).join(" "));
 }
 
-/* ---------- 6. De donde salen los datos ---------- */
+/* ---------- De donde salen los datos ---------- */
 
 function pintarFuentes() {
   $("lista-fuentes").replaceChildren(...datos.fuentes.map((f) => {
     const url = abreEnlace(f.url);
-    return el("li", null,
-      url ? el("a", { href: url }, f.nombre) : el("strong", null, f.nombre),
-      f.atribucion && el("p", null, `Atribución: ${f.atribucion}`),
-      f.licencia && el("p", null, `Licencia: ${f.licencia}`));
+    return el("li", null, url ? el("a", { href: url }, f.nombre) : el("strong", null, f.nombre));
   }));
+  $("licencias").replaceChildren(...datos.fuentes.filter((f) => f.atribucion || f.licencia).map((f) => el("li", null,
+    el("strong", null, f.nombre), f.atribucion && el("p", null, `Atribución: ${f.atribucion}.`), f.licencia && el("p", null, `Licencia: ${f.licencia}.`))));
   const g = String(datos.crudo.generado || "").split("-").map(Number);
   const m = datos.mayorista;
-  $("limite-mayor").hidden = $("ir-mayor").hidden = !m;
-  poner("fechas", `El último precio de mercado es de ${nombreMes(datos.ultimoMes)}${m ? ` y el último al por mayor, del ${nombreDia(m.hoy)}` : ""}.` +
+  $("limite-mayor").hidden = !m;
+  $("limite-inflacion").hidden = !datos.indicador("ipc");
+  poner("fechas", `Lo más nuevo: ${enLista([datos.diario && `al por menor por día, ${nombreDia(datos.diario.hoy)}`, m && `al por mayor, ${nombreDia(m.hoy)}`, `mes a mes, ${nombreMes(datos.ultimoMes)}`].filter(Boolean))}.` +
     (g.length === 3 && g.every(Number.isFinite) ? ` Esta página se armó el ${g[2]} de ${nombreMes(g[0] * 12 + g[1] - 1)}.` : ""));
 }
 
@@ -336,6 +394,9 @@ function pintarFuentes() {
 
 function pintar() {
   const p = datos.producto(estado.producto), serie = datos.serie(estado.producto, estado.ciudad);
+  const sinDatos = (de) => `Sin datos recientes ${de}`;
+  $("producto").replaceChildren(...opcionesConRecientes(datos.categorias, (x) => datos.reciente(x.slug, estado.ciudad), sinDatos(`en ${nombreCiudad(estado.ciudad)}`)));
+  $("ciudad").replaceChildren(...opcionesConRecientes(new Map([["Ciudades", datos.ciudades]]), (x) => datos.reciente(estado.producto, x.slug), sinDatos(`de ${enFrase(p.nombre)}`)));
   $("producto").value = estado.producto;
   $("ciudad").value = $("ciudad-canasta").value = estado.ciudad;
   $("producto-texto").textContent = p.nombre;
@@ -357,23 +418,49 @@ function elegir(cambio) {
   location.hash = `${estado.producto}-en-${estado.ciudad}`;
 }
 
+/** De un producto del dia a su historia mensual. La Paz se mide en El Alto, asi que de El Alto se va a La Paz. */
+function historiaDe(p, ciudad) {
+  const destino = datos.reciente(p.equivalente, ciudad) || ciudad !== "el-alto" ? ciudad : "la-paz";
+  if (!p.equivalente || !datos.serie(p.equivalente, destino)) return null;
+  return {
+    texto: `Ver su historia mes a mes en ${nombreCiudad(destino)}`,
+    ir: () => { elegir({ producto: p.equivalente, ciudad: destino }); irA("t-precio"); },
+  };
+}
+
+/** Marca en el indice la seccion que se esta leyendo. */
+function seguirSecciones() {
+  const enlaces = [...document.querySelectorAll("#indice a")];
+  for (const a of enlaces) a.parentNode.hidden = $(a.dataset.ir).closest("section").hidden;
+  const vigia = new IntersectionObserver((avisos) => {
+    for (const aviso of avisos.filter((x) => x.isIntersecting)) {
+      for (const a of enlaces) {
+        const aqui = $(a.dataset.ir).closest("section") === aviso.target;
+        if (aqui) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+        if (aqui) $("indice").scrollLeft = a.offsetLeft - ($("indice").clientWidth - a.offsetWidth) / 2;
+      }
+    }
+  }, { rootMargin: "-25% 0px -74% 0px" });
+  for (const a of enlaces) vigia.observe($(a.dataset.ir).closest("section"));
+}
+
 function preparar() {
-  $("producto").replaceChildren(...opcionesPorGrupo(datos.categorias));
-  $("ciudad").replaceChildren(...datos.ciudades.map(opcion));
   $("ciudad-canasta").replaceChildren(...datos.ciudades.map(opcion));
 
   const [p] = datos.productos;
-  const c = datos.ciudades.find((x) => datos.serie(p.slug, x.slug));
-  Object.assign(estado, { producto: p.slug, ciudad: c.slug }, datos.leerHash(location.hash));
+  const c = datos.ciudades.find((x) => datos.reciente(p.slug, x.slug)) || datos.ciudades.find((x) => datos.serie(p.slug, x.slug));
+  const pedido = datos.leerHash(location.hash);
+  Object.assign(estado, { producto: p.slug, ciudad: c.slug }, pedido);
 
   const guardada = canasta.recordar();
-  Object.assign(estado, { cantidades: guardada || canasta.canastaEjemplo(datos), esEjemplo: !guardada, guardada: Boolean(guardada) });
-  armarCanasta();
-  llenarCampos();
+  Object.assign(estado, { cantidades: guardada || new Map(), esEjemplo: !guardada, guardada: Boolean(guardada) });
 
   $("provisional").hidden = !datos.crudo.provisional;
   $("indice").hidden = false;
   $("pagina").hidden = false; // antes de dibujar: los graficos necesitan medir su ancho
+  hoy.preparar(datos.diario, pedido?.ciudad, historiaDe);
+  for (const id of ["mas-dias", "mas-mayor", "mas-canasta"]) $(id).open = ancha(); // en el celular se abren al pedirlos
   pintar();
   mayorista.preparar(datos.mayorista, estado.producto, estado.ciudad);
   pintarErrores();
@@ -382,11 +469,19 @@ function preparar() {
   $("producto").addEventListener("change", (e) => elegir({ producto: e.target.value }));
   $("ciudad").addEventListener("change", (e) => elegir({ ciudad: e.target.value }));
   $("ciudad-canasta").addEventListener("change", (e) => elegir({ ciudad: e.target.value }));
-  $("restablecer").addEventListener("click", () => { canasta.olvidar(); ponerCanasta(canasta.canastaEjemplo(datos), true); });
+  $("restablecer").addEventListener("click", () => { canasta.olvidar(); ponerCanasta(canasta.canastaEjemplo(datos, estado.ciudad), true); });
   $("vaciar").addEventListener("click", () => {
     estado.guardada = canasta.guardar(new Map());
     ponerCanasta(new Map(), false);
   });
+  $("agregar").addEventListener("change", (e) => agregarProducto(e.target.value));
+  for (const [id, valor] of [["moneda-epoca", false], ["moneda-hoy", true]]) {
+    $(id).addEventListener("click", () => {
+      estado.enBolivianosDeHoy = valor;
+      pintarPrecio(datos.producto(estado.producto), datos.serie(estado.producto, estado.ciudad));
+    });
+  }
+  seguirSecciones();
   window.addEventListener("hashchange", () => {
     const pedido = datos.leerHash(location.hash);
     if (pedido && (pedido.producto !== estado.producto || pedido.ciudad !== estado.ciudad)) {
@@ -418,9 +513,7 @@ for (const enlace of document.querySelectorAll("[data-ir]")) {
   // Mueve la vista sin tocar la direccion, que guarda el producto y la ciudad.
   enlace.addEventListener("click", (e) => {
     e.preventDefault();
-    const destino = $(enlace.dataset.ir);
-    destino.scrollIntoView({ block: destino.matches("select") ? "center" : "start" });
-    destino.focus({ preventScroll: true });
+    irA(enlace.dataset.ir);
   });
 }
 for (const f of ["pregunta", "form-canasta"]) $(f).addEventListener("submit", (e) => e.preventDefault());

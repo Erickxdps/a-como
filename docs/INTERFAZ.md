@@ -1,8 +1,9 @@
 # La interfaz de «¿A cómo?»
 
-Una sola página que lee `instantanea.json` y responde, en orden: a cómo está un producto, a cómo está
-al por mayor, dónde está más barato, cuánto alcanza con Bs 100, cuánto cuesta mi canasta, qué tenía mal
-la fuente y de dónde salen los datos. No usa frameworks ni compilación: HTML, CSS y módulos de JavaScript.
+Una sola página que lee `instantanea.json` y responde, en orden: a cómo está hoy cada cosa, su historia mes
+a mes, dónde está más barata, cuánto alcanza con Bs 100, cuánto cuesta mi canasta, a cómo está al por mayor,
+qué tenía mal la fuente y de dónde salen los datos. No usa frameworks ni compilación: HTML, CSS y módulos
+de JavaScript.
 
 ## Archivos
 
@@ -10,6 +11,7 @@ la fuente y de dónde salen los datos. No usa frameworks ni compilación: HTML, 
 |---|---|
 | `web/templates/web/inicio.html` | Los textos fijos y los lugares vacíos. Sin estilos ni scripts adentro, para usar una política de contenido estricta |
 | `web/static/web/datos.js` | Lee la instantánea, da formato a números y fechas, busca meses. No dibuja nada |
+| `web/static/web/hoy.js` | «Hoy en el mercado»: el titular, la lista de precios y los últimos días por ciudad |
 | `web/static/web/canasta.js` | Las cuentas de la canasta y lo que se guarda en el navegador |
 | `web/static/web/grafico.js` | El gráfico en SVG: líneas por mes, columnas por día |
 | `web/static/web/piezas.js` | Lo que se repite: comparación con otro año, lista de ciudades |
@@ -22,12 +24,27 @@ secciones y la dirección queda como `#pollo-en-la-paz`, que se puede compartir.
 
 ## Decisiones de diseño
 
+- **Primero lo de hoy, como se vende.** La libra, las 6 libras, el maple. El precio por kilo va chico. El
+  cambio es contra el día más viejo que haya entre 5 y 9 días antes; si no hay ninguno, se dice y no se
+  inventa. El cartel amarillo (lo que más subió y lo que más bajó) sale de esa misma cuenta.
+- **«Hoy» depende de quién abre.** El sitio es estático: si pasaron más de 4 días desde el último precio, el
+  título deja de decir «hoy» y aparece «Último dato: jueves 24 de diciembre».
+- **Bolivianos del último mes.** En la historia se puede descontar la inflación: precio × IPC del último mes con
+  precios / IPC de aquel mes. Se usa ese mes y no el último del IPC para que el precio actual no cambie. El
+  pollo de La Paz costaba Bs 15,39 en octubre de 2020, que son unos Bs 23 de ahora; hoy está a 18,43: subió
+  en billetes, bajó en valor.
+- **Lo viejo va aparte.** Lo que no tiene precio en seis meses se elige en el grupo «Sin datos recientes en
+  La Paz» y no entra en la canasta de ejemplo.
+- **La prueba de la limpieza se dibuja.** Dos barras a la misma escala: 1.831 de 12.956 precios comprobables
+  con la unidad mal en la base, y ninguno entre los que se publican de esos.
 - **El mundo es el mercado.** El precio de mercado va en cartulina fosforescente colgada con ganchos de
   ropa. El precio al por mayor va en cartón de caja, y su gráfico es ocre en vez de azul. Son dos precios
   distintos y se nota antes de leer. Nunca comparten una línea.
 - **Lo pintado a mano es poco.** Knewave se usa en títulos y precios. Todo lo demás es Asap. Las dos
   tienen licencia OFL y están alojadas en `fuentes/`.
 - **Los huecos se ven.** Un mes sin dato corta la línea y deja una franja. No se promedia ni se une.
+- **Se dice de quién es la falta.** «La fuente no trae arroz estaquilla en Cobija» no es lo mismo que «en Santa Cruz lo trae,
+  pero todos sus precios son dudosos y los apartamos».
 - **Lo viejo se dice.** Si el último dato al por mayor tiene más de 45 días respecto del último día
   general, aparece «Sin datos nuevos desde jun 2026» y no se presenta como precio de hoy.
 - **La canasta compara lo mismo con lo mismo.** Si un producto no tiene precio, sale de la suma de ahora
@@ -56,8 +73,8 @@ resumen para lectores de pantalla y debajo una tabla con todos los números.
 
 - **Los meses son enteros** (`año * 12 + mes`). Restar un año es restar 12, y ninguna zona horaria puede
   correr la fecha. Los días se cuentan en UTC.
-- **El quintal se muestra sin centavos.** El dato llega por kilo y con dos decimales. Al multiplicarlo por
-  46 el error puede pasar de 20 centavos, así que mostrarlos sería fingir una precisión que no hay.
+- **El precio del quintal es exacto.** El dato llega por kilo con cuatro decimales; al multiplicarlo por 46 y
+  redondear a centavos sale lo que decía la fuente. Los montos redondos desde Bs 100 van sin «,00».
 
 ## Límites
 

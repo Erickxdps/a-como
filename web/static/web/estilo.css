@@ -94,7 +94,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 1.0625rem/1.5 var(--texto); overflow-wrap: break-word; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 1rem/1.45 var(--texto); overflow-wrap: break-word; }
 h1, h2, h3, p, ul, ol, dl, dd, fieldset, table { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }
@@ -103,13 +103,13 @@ h2 { font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem); }
 h3 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; text-wrap: balance; }
 a { color: var(--accion); text-underline-offset: .18em; }
 main:focus, h2:focus { outline: none; }
-h2 { scroll-margin-top: 1.5rem; }
+html { scroll-padding-top: 4rem; }
 :focus-visible { outline: 3px solid var(--accion); outline-offset: 3px; }
 .ancho { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1rem; }
-section { padding-block: 3.5rem; }
-.cabeza { display: grid; gap: .75rem; margin-bottom: 1.75rem; }
-.entrada { font-size: 1.1875rem; max-width: 42rem; text-wrap: pretty; }
-.nota { color: var(--tinta-2); font-size: .9375rem; max-width: 44rem; margin-top: 1rem; }
+section { padding-block: 1.75rem; }
+.cabeza { display: grid; gap: .6rem; margin-bottom: 1.25rem; }
+.entrada { font-size: 1.0625rem; max-width: 42rem; text-wrap: pretty; }
+.nota { color: var(--tinta-2); font-size: .9375rem; max-width: 44rem; margin-top: .75rem; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .saltar { position: absolute; left: 1rem; top: -5rem; z-index: 5; background: var(--papel); padding: .75rem 1rem; }
 .saltar:focus { top: 1rem; }
@@ -123,25 +123,84 @@ select, input { font: inherit; color: inherit; }
 .aviso-prueba { padding-block: 1.25rem 0; color: var(--alerta); font-weight: 600; font-size: .9375rem; }
 
 /* ---------- Toldo ---------- */
-.toldo { position: relative; background: var(--lona); color: var(--lona-tinta); padding-top: 1.25rem; }
-.toldo-dentro { display: grid; gap: .25rem; padding-bottom: 1.25rem; }
-.toldo h1 { font-size: clamp(2.75rem, 2rem + 4vw, 4.25rem); }
-.toldo p { font-size: 1.125rem; text-wrap: balance; }
-/* En el celular el indice ocuparia el lugar del precio: ahi solo se baja con el dedo. */
-.toldo nav { display: none; }
+.toldo { background: var(--lona); color: var(--lona-tinta); padding-block: .75rem .25rem; }
+.toldo-dentro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; }
+.toldo h1 { font-size: clamp(2.25rem, 1.75rem + 3vw, 4rem); }
+.toldo p { font-size: 1rem; }
+/* El indice acompana al bajar. En el celular se corre con el dedo hacia el costado. */
+.indice { position: sticky; top: 0; z-index: 3; background: var(--lona); color: var(--lona-tinta); overflow-x: auto; scrollbar-width: none; }
+.indice::-webkit-scrollbar { display: none; }
+.indice ul { display: flex; gap: 1.25rem; width: max-content; min-width: min(100%, 74rem); }
+.indice a { display: flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 500; text-decoration: none; white-space: nowrap; border-block: 4px solid transparent; }
+.indice a:hover { text-decoration: underline; }
+.indice a[aria-current] { font-weight: 700; border-bottom-color: var(--amarilla); }
+.indice a:focus-visible { outline-color: #fff; outline-offset: -4px; }
 /* La cenefa: franjas alternas con la punta redonda, hechas con dos fondos repetidos. */
-.toldo::after {
-  content: ""; position: absolute; inset: 100% 0 auto; height: 2.5rem;
-  --f: 2.75rem;
+main::before {
+  content: ""; display: block; height: 1.75rem;
+  --f: 2rem;
   background:
-    radial-gradient(circle at 50% 0, var(--lona-honda) 1.36rem, transparent 1.4rem) 0 1.1rem / calc(2 * var(--f)) 1.4rem repeat-x,
-    radial-gradient(circle at 50% 0, var(--lona-clara) 1.36rem, transparent 1.4rem) var(--f) 1.1rem / calc(2 * var(--f)) 1.4rem repeat-x,
-    repeating-linear-gradient(90deg, var(--lona-honda) 0 var(--f), var(--lona-clara) 0 calc(2 * var(--f))) calc(var(--f) / 2) 0 / calc(2 * var(--f)) 1.12rem repeat-x;
+    radial-gradient(circle at 50% 0, var(--lona-honda) .98rem, transparent 1.01rem) 0 .7rem / calc(2 * var(--f)) 1rem repeat-x,
+    radial-gradient(circle at 50% 0, var(--lona-clara) .98rem, transparent 1.01rem) var(--f) .7rem / calc(2 * var(--f)) 1rem repeat-x,
+    repeating-linear-gradient(90deg, var(--lona-honda) 0 var(--f), var(--lona-clara) 0 calc(2 * var(--f))) calc(var(--f) / 2) 0 / calc(2 * var(--f)) .72rem repeat-x;
 }
-main { padding-top: 2.75rem; }
 
-/* ---------- 1. Precio ---------- */
-.precio { padding-top: 1.75rem; }
+/* ---------- Hoy en el mercado ---------- */
+.hoy { padding-top: .75rem; }
+.hoy-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1rem; }
+.hoy-cabeza p { font-size: 1.0625rem; }
+.pestanas { display: flex; flex-wrap: wrap; gap: .375rem; margin-block: .75rem; }
+.pestanas button, .monedas button { min-height: 2.75rem; padding: .35rem .8rem; border: 1px solid var(--borde); border-radius: 4px; background: transparent; color: var(--tinta); font: 500 1rem/1.2 var(--texto); cursor: pointer; }
+.pestanas button { flex: 1 1 auto; }
+:is(.pestanas, .monedas) button:hover { background: var(--papel); }
+:is(.pestanas, .monedas) button[aria-pressed="true"] { background: var(--accion); border-color: var(--accion); color: var(--accion-tinta); font-weight: 700; }
+.cartel-hoy { --cartulina: var(--amarilla); padding: .8rem 1rem 1rem; transform: rotate(-.6deg); }
+.cartel-hoy .cartel-pie { font-size: 1rem; }
+.titular { display: flex; align-items: baseline; gap: .5rem; margin-top: .35rem; font: 400 clamp(1.1875rem, 5.6cqi, 2rem)/1.2 var(--mano); text-wrap: balance; }
+.titular strong { font-weight: 400; font-size: 1.35em; line-height: 1; white-space: nowrap; }
+.titular .flecha { width: .7em; height: .7em; }
+.ayuda-hoy { margin-block: 1.1rem .75rem; }
+.tablero { overflow-anchor: none; }
+.tablero > div + div { margin-top: 1.1rem; }
+.tablero li { border-top: 1px solid var(--raya); }
+.hoy-fila {
+  min-height: 2.75rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; align-items: baseline; width: calc(100% + 1rem); margin-inline: -.5rem; padding: .2rem .5rem .25rem;
+  border: 0; border-radius: 4px; background: none; color: inherit; font: 400 .9375rem/1.25 var(--texto); text-align: left; cursor: pointer;
+}
+.hoy-fila:hover, .hoy-fila[aria-expanded="true"] { background: var(--papel); }
+.hoy-nombre { font-size: 1.0625rem; line-height: 1.2; font-weight: 600; }
+.hoy-nombre::before { content: ""; display: inline-block; width: .42rem; height: .42rem; margin-right: .5rem; border: solid var(--accion); border-width: 0 2px 2px 0; transform: translateY(-.15rem) rotate(45deg); }
+[aria-expanded="true"] > .hoy-nombre::before { transform: translateY(.1rem) rotate(225deg); }
+.hoy-precio { font: 400 1.375rem/1.1 var(--mano); text-align: right; white-space: nowrap; }
+.hoy-venta { color: var(--tinta-2); }
+.hoy-cambio { display: flex; align-items: center; justify-content: flex-end; gap: .35rem; font-weight: 600; white-space: nowrap; }
+.hoy-cambio.igual { font-weight: 400; color: var(--tinta-2); }
+.hoy-cambio .flecha { width: .65rem; height: .65rem; }
+.hoy-detalle > div { overflow-x: auto; }
+.hoy-detalle { background: var(--papel); margin-inline: -.5rem; padding: .25rem .5rem 1rem; }
+.hoy-detalle .boton { margin-top: .75rem; }
+.tabla-hoy { width: 100%; font-size: .875rem; }
+.tabla-hoy caption { padding-block: .25rem; }
+.tabla-hoy :is(th, td) { padding: .4rem .15rem; text-align: right; border-top: 1px solid var(--raya); font-weight: 400; }
+.tabla-hoy :is(th, td):first-child { text-align: left; padding-left: 0; }
+.tabla-hoy thead th { color: var(--tinta-2); line-height: 1.2; vertical-align: bottom; }
+/* Con precios de tres cifras las seis columnas no entran en un celular angosto. */
+@media (max-width: 26rem) { .tabla-hoy.larga { font-size: .75rem; } .tabla-hoy.larga :is(th, td) { padding-inline: .1rem; } }
+.tabla-hoy abbr { text-decoration: none; display: block; }
+.tabla-hoy td:last-child, .tabla-hoy .elegida th { font-weight: 700; }
+
+/* ---------- Mes a mes ---------- */
+.precio { background: var(--papel); border-block: 1px solid var(--raya); }
+.precio { --fondo: var(--papel); --hueco: var(--hueco-papel); }
+.precio .cabeza { margin-bottom: .75rem; }
+.precio .eleccion:hover { background: var(--raya); }
+.monedas { display: flex; align-items: center; margin-top: 1.5rem; }
+.monedas span { margin-right: .75rem; font-weight: 500; }
+.monedas button:first-of-type { border-radius: 4px 0 0 4px; }
+.monedas button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.monedas:not([hidden]) + .cambios { margin-top: 1.25rem; }
+.cambio-aclaracion { font-size: .9375rem; color: var(--tinta-2); }
 .pregunta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .625rem; font: 400 clamp(1.625rem, 1.2rem + 2vw, 2.625rem)/1.2 var(--mano); }
 .con-cierre { display: inline-flex; align-items: baseline; max-width: 100%; }
 /* Lo que se ve es el texto, que mide lo justo; el select de verdad va encima, transparente. */
@@ -149,9 +208,8 @@ main { padding-top: 2.75rem; }
 .eleccion::after { content: ""; position: absolute; right: .15em; bottom: .42em; border: .3em solid transparent; border-top: .42em solid var(--accion); border-bottom: 0; }
 .eleccion select { position: absolute; inset: -4px 0; width: 100%; height: calc(100% + 8px); opacity: 0; cursor: pointer; font: 400 1rem var(--texto); }
 .eleccion:focus-within { outline: 3px solid var(--accion); outline-offset: 4px; }
-.eleccion:hover { background: var(--papel); }
 
-.puesto { display: grid; gap: 2rem; margin-top: 1rem; }
+.puesto { display: grid; gap: 1.5rem; margin-top: .5rem; }
 .colgado { position: relative; padding: 2.25rem .5rem 0; max-width: 30rem; width: 100%; margin-inline: auto; }
 .cuerda { position: absolute; inset: 0 -.25rem auto; width: calc(100% + .5rem); height: 2.5rem; }
 .cuerda path { fill: none; stroke: var(--tinta-2); stroke-width: 2; }
@@ -173,8 +231,8 @@ main { padding-top: 2.75rem; }
 .cartel-nombre { font: 400 clamp(1.5rem, 8.6cqi, 2.375rem)/1.1 var(--mano); text-wrap: balance; }
 .cartel-pie { font-size: 1.125rem; font-weight: 500; }
 .cartel-vacio { font: 400 19cqi/1.2 var(--mano); }
-.pintado { display: flex; align-items: flex-start; font-family: var(--mano); line-height: 1; margin: .5rem 0 .75rem; --cuerpo: 47cqi; }
-.pintado-3 { --cuerpo: 35cqi; }
+.pintado { display: flex; align-items: flex-start; font-family: var(--mano); line-height: 1; margin: .5rem 0 .75rem; --cuerpo: 36cqi; }
+.pintado-3 { --cuerpo: 31cqi; }
 .pintado-5 { --cuerpo: 24cqi; }
 .pintado-6 { --cuerpo: 20cqi; }
 .pintado-7 { --cuerpo: 17cqi; }
@@ -184,14 +242,16 @@ main { padding-top: 2.75rem; }
 .pintado-centavos { font-size: calc(var(--cuerpo) * .46); border-bottom: .12em solid currentColor; padding: 0 .08em .02em 0; margin: .06em 0 0 -.27em; }
 .pintado-coma { font-size: .72em; margin-left: -.06em; }
 
-.cambios { display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
-.colgado + .cambios { margin-top: 2rem; }
+.cambios { display: grid; gap: 1rem .75rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+.colgado + .cambios, .monedas[hidden] + .cambios { margin-top: 2rem; }
 .cambios dt { color: var(--tinta-2); }
-.cambio-precio { font: 400 1.75rem/1.25 var(--mano); }
-.cambio-precio small { font: 400 1rem var(--texto); color: var(--tinta-2); white-space: nowrap; }
+.cambio-precio { font: 400 1.4375rem/1.25 var(--mano); }
+.cambio-precio small { font: 400 .9375rem var(--texto); color: var(--tinta-2); white-space: nowrap; }
 .cambio-sentido { font-weight: 600; display: flex; align-items: center; gap: .4rem; }
 .flecha { width: .8rem; height: .8rem; fill: currentColor; flex: none; }
 .cambio-nada { font-weight: 500; }
+.mas { margin-top: .75rem; }
+.puesto > .mas { margin-top: -.75rem; }
 .sin-serie dt { font-size: 1.1875rem; color: var(--tinta); font-weight: 600; }
 .sin-serie .opciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 
@@ -202,17 +262,16 @@ main { padding-top: 2.75rem; }
   background: var(--papel); border-block: 1px solid var(--raya);
 }
 .pregunta-mayor { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem); }
-.pregunta-mayor .eleccion:hover { background: var(--raya); }
+.carton .cartel-nombre { font-size: clamp(1.375rem, 7cqi, 2rem); }
 .carton { max-width: 30rem; margin: .75rem auto 0; transform: none; clip-path: polygon(0 1.5%, 38% 0, 71% 1.2%, 100% 0, 99% 47%, 100% 99%, 60% 100%, 22% 98.8%, 1% 100%); padding: 1.5rem 1.5rem 1.25rem; }
 .carton + .cambios { margin-top: 1.5rem; }
 /* El canto corrugado de la caja. */
 .carton::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .55rem; background: repeating-linear-gradient(#b98543 0 3px, #e8c38d 3px 6px); }
-.carton .pintado { --cuerpo: 38cqi; }
-.carton .pintado-4, .carton .pintado-5 { --cuerpo: 26cqi; }
-.carton-venta { font-size: 1.125rem; font-weight: 500; margin-top: -.4rem; }
+.carton .pintado { --cuerpo: 28cqi; }
+.carton .pintado-4, .carton .pintado-5 { --cuerpo: 24cqi; }
 .carton-kilo { font: 400 1.75rem/1.3 var(--mano); margin: .35rem 0 .5rem; }
 .carton-viejo { font-weight: 700; }
-.puesto.puesto-parejo { margin-top: 3rem; align-items: start; }
+.puesto.puesto-parejo { margin-top: .75rem; align-items: start; }
 .nota-pegada { margin: .25rem 0 1rem; }
 /* La linea corta que lleva del cartel de mercado al precio al por mayor. */
 .cartel-mayor { display: block; width: 100%; min-height: 2.75rem; margin-top: .9rem; padding: .6rem 0 0; border: 0; border-top: 2px dashed var(--pintura); background: none; color: inherit; font: 500 1rem/1.35 var(--texto); text-align: left; cursor: pointer; }
@@ -251,9 +310,9 @@ caption { text-align: left; color: var(--tinta-2); font-size: .9375rem; padding:
 .tabla-dias :is(th, td) { padding: .4rem 0; text-align: left; border-top: 1px solid var(--raya); font-weight: 400; }
 .tabla-meses :is(th, td) { padding: .4rem .6rem; text-align: right; border-top: 1px solid var(--raya); }
 
-/* ---------- 2. Ciudades ---------- */
+/* ---------- Ciudades ---------- */
 .fila-ciudad {
-  display: grid; grid-template-columns: 7.25rem minmax(0, 1fr) 5rem; align-items: center; gap: .75rem; width: 100%; min-height: 3.25rem;
+  display: grid; grid-template-columns: 7.25rem minmax(0, 1fr) 5rem; align-items: center; gap: .75rem; width: 100%; min-height: 2.75rem;
   padding: .3rem .5rem; margin-inline: -.5rem; width: calc(100% + 1rem); border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .fila-ciudad:hover { background: var(--papel); }
@@ -265,30 +324,29 @@ caption { text-align: left; color: var(--tinta-2); font-size: .9375rem; padding:
 [aria-pressed="true"] .barra { opacity: 1; }
 [aria-pressed="true"] :is(.fila-nombre, .fila-precio) { font-weight: 700; }
 
-/* ---------- 3. Con Bs 100 ---------- */
+/* ---------- Con Bs 100 ---------- */
 .lona { background: var(--lona); color: var(--lona-tinta); --accion: #fff; --accion-tinta: var(--lona); }
 .lona .nota { color: #dbe8ff; margin-block: 1.5rem; }
-.cuadros { display: grid; gap: 1.1rem; }
-.cuadros li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .35rem 1rem; }
-.cuadros-cantidad { font: 400 1.5rem/1.1 var(--mano); text-align: right; }
-.cuadros-cantidad small { font: 500 1rem var(--texto); }
-.tira { grid-column: 1 / -1; grid-row: 2; display: grid; gap: 3px; }
+.cuadros { display: grid; gap: .5rem; }
+.cuadros li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; }
+.cuadros-cantidad { font: 400 1.375rem/1.1 var(--mano); text-align: right; min-width: 4rem; white-space: nowrap; }
+.cuadros-cantidad small { font: 500 .9375rem var(--texto); }
+.tira { display: grid; gap: 2px; }
 .cuadro { aspect-ratio: 1; border-radius: 2px; overflow: hidden; }
 .cuadro i { display: block; height: 100%; background: var(--cuadro); }
 .ahora .cuadro i { background: var(--cartulina); }
 .ahora .cuadros-mes { font-weight: 700; }
-.ahora .cuadros-cantidad { font-size: 2.25rem; color: var(--cartulina); }
+.ahora .cuadros-cantidad { font-size: 1.75rem; color: var(--cartulina); }
 
-/* ---------- 4. Mi canasta ---------- */
-.canasta { display: grid; gap: 2rem; }
+/* ---------- Mi canasta ---------- */
+.canasta { display: grid; gap: 1rem; }
 .canasta > * { min-width: 0; }
-.lista-cabeza { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.lista-cabeza { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .35rem .75rem; margin-bottom: .75rem; }
 .lista-cabeza label { font-weight: 600; }
-.lista-cabeza select, .pasos input { background: var(--papel); border: 1px solid var(--borde); border-radius: 4px; }
-.lista-cabeza select { min-height: 2.75rem; padding-inline: .6rem; width: 100%; max-width: 22rem; }
-.estado-canasta { margin-top: .5rem; }
-legend { font-weight: 700; font-size: 1.125rem; padding: 1rem 0 .25rem; }
-.renglon { display: grid; grid-template-columns: minmax(0, 1fr) auto 2.6rem; column-gap: .5rem; align-items: center; padding-block: .6rem; border-top: 1px solid var(--raya); }
+.canasta select, .pasos input { background: var(--papel); border: 1px solid var(--borde); border-radius: 4px; }
+.canasta select { min-height: 2.75rem; padding-inline: .6rem; width: 100%; max-width: 22rem; }
+.estado-canasta { grid-column: 1 / -1; }
+.renglon { display: grid; grid-template-columns: minmax(0, 1fr) auto 2.6rem; column-gap: .5rem; align-items: center; padding-block: .45rem; border-top: 1px solid var(--raya); }
 .renglon label { font-weight: 500; line-height: 1.25; align-self: end; }
 .renglon-precio { grid-row: 2; font-size: .9375rem; line-height: 1.3; color: var(--tinta-2); align-self: start; }
 .renglon-precio strong { color: var(--tinta); font-weight: 600; white-space: nowrap; }
@@ -300,7 +358,9 @@ legend { font-weight: 700; font-size: 1.125rem; padding: 1rem 0 .25rem; }
 .pasos input { width: 3.75rem; text-align: center; padding: 0 .25rem; font-variant-numeric: tabular-nums; }
 .pasos input[aria-invalid="true"] { border: 2px solid var(--alerta); }
 .renglon-unidad { grid-row: 1 / 3; grid-column: 3; color: var(--tinta-2); font-size: .9375rem; }
-.acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.25rem; }
+.agregar { display: grid; gap: .35rem; padding-top: .85rem; border-top: 1px solid var(--raya); }
+.agregar label { font-weight: 600; }
+.acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
 .total-fijo {
   position: sticky; bottom: 0; z-index: 2; margin-inline: -1rem; padding: .6rem 1rem; display: flex; justify-content: space-between; align-items: center;
   background: var(--cartulina); color: var(--pintura); font-weight: 500;
@@ -308,19 +368,29 @@ legend { font-weight: 700; font-size: 1.125rem; padding: 1rem 0 .25rem; }
 .total-fijo strong { font: 400 1.5rem/1.2 var(--mano); }
 /* La tela a cuadros: dos juegos de franjas translucidas que se cruzan. */
 .mandil {
-  padding: 2rem 1.25rem; border: 6px solid var(--papel); outline: 1px solid var(--raya); background-color: var(--papel);
+  padding: 1.25rem 1.25rem; border: 6px solid var(--papel); outline: 1px solid var(--raya); background-color: var(--papel);
   background-image: linear-gradient(90deg, var(--mandil) 50%, transparent 0), linear-gradient(var(--mandil) 50%, transparent 0); background-size: 1.5rem 1.5rem;
 }
-.cartel-total { max-width: 25rem; margin-inline: auto; transform: rotate(1.2deg); padding-top: 1.25rem; }
-.cuenta > * + * { margin-top: 1.75rem; }
+.cartel-total { max-width: 21rem; margin-inline: auto; transform: rotate(1.2deg); padding-top: 1.25rem; }
+.cuenta > * + * { margin-top: 1.25rem; }
 .faltan { border-left: 4px solid var(--alerta); padding-left: 1rem; }
 .faltan p { font-weight: 600; }
 .faltan ul { margin-top: .25rem; }
 
-/* ---------- 5. Errores ---------- */
-.caso { display: grid; gap: 1.5rem; align-items: start; }
+/* ---------- Errores ---------- */
+.comprobacion { display: grid; gap: .75rem; margin-bottom: 2rem; }
+.prueba-frase { font-size: clamp(1.375rem, 1.1rem + 1.4vw, 2rem); line-height: 1.25; font-weight: 700; max-width: 44rem; text-wrap: balance; }
+.comprobacion ul { display: grid; gap: 1.1rem; margin-top: .5rem; }
+.prueba-barra { display: flex; gap: 2px; margin-block: .35rem; }
+.prueba-barra i { height: 1.75rem; background: var(--linea); }
+.prueba-barra i:last-child { border-radius: 0 4px 4px 0; }
+.prueba-barra .mal { background: repeating-linear-gradient(135deg, var(--alerta) 0 5px, var(--fondo) 5px 8px); outline: 2px solid var(--alerta); outline-offset: -2px; }
+.prueba-texto { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.prueba-mal { font-weight: 700; }
+#casos h3 { margin-bottom: .5rem; }
+#casos details { border-top: 1px solid var(--raya); }
+.caso { display: grid; gap: 1rem; align-items: start; padding-bottom: 1.5rem; }
 .caso p { max-width: 38rem; }
-.caso h3 + p, .caso p + p { margin-top: .75rem; }
 .tabla-caso { width: 100%; background: var(--papel); }
 .tabla-caso caption { background: var(--fondo); }
 .tabla-caso :is(th, td) { padding: .55rem .75rem; text-align: left; vertical-align: baseline; border-top: 1px solid var(--raya); }
@@ -330,22 +400,20 @@ legend { font-weight: 700; font-size: 1.125rem; padding: 1rem 0 .25rem; }
 /* El resaltador: la misma franja rosada cruza los dos numeros repetidos. */
 .igual td { background: var(--rosada); color: var(--pintura); border-color: var(--rosada); }
 .igual .valor { font-weight: 700; }
-.mismo { margin-left: .5rem; font-size: .875rem; white-space: nowrap; }
-.otros-casos { margin-top: 2.5rem; }
-.otros-casos h3 { margin-bottom: .5rem; }
-.otros-casos details { border-top: 1px solid var(--raya); }
-.otros-casos .caso { padding-bottom: 1.5rem; }
-.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1.5rem; margin-top: 2.5rem; border-top: 4px solid var(--linea); padding-top: 1.25rem; }
-.cifras div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.cifras dd { font-size: 2rem; font-weight: 700; line-height: 1.15; }
-.cifras dt { color: var(--tinta-2); line-height: 1.35; max-width: 13rem; }
+.mismo { margin-left: .25rem; font-size: .875rem; white-space: nowrap; }
+@media (max-width: 22rem) {
+  .tabla-caso :is(th, td) { padding-inline: .5rem; }
+  .mismo { display: block; margin-left: 0; }
+}
 
-/* ---------- 6. Fuentes ---------- */
+/* ---------- Fuentes ---------- */
 .fuentes { display: grid; gap: 2rem; }
-.lista-fuentes { display: grid; gap: 1.25rem; margin-bottom: 1.25rem; }
+.lista-fuentes { margin-bottom: .75rem; }
+.licencias { display: grid; gap: .75rem; }
 .lista-fuentes a { font-weight: 600; }
-.enlaces { margin-top: 1rem; }
-.enlaces a, .lista-fuentes a { display: inline-block; padding-block: .6rem; }
+.enlaces { margin-top: .25rem; }
+.enlaces a, .lista-fuentes a { display: inline-block; padding-block: .7rem; }
+.enlaces { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 .limites { display: grid; gap: .6rem; margin-top: .75rem; max-width: 40rem; list-style: disc; padding-left: 1.25rem; }
 
 /* ---------- Pantallas anchas ---------- */
@@ -353,22 +421,38 @@ legend { font-weight: 700; font-size: 1.125rem; padding: 1rem 0 .25rem; }
   .ancho { padding-inline: 2rem; }
   .total-fijo { margin-inline: 0; }
   .fila-ciudad { grid-template-columns: 13rem minmax(0, 1fr) 6rem; }
-  .cuadros li { display: flex; align-items: center; gap: 1.5rem; }
-  .cuadros-mes { flex: 0 0 5rem; }
-  .tira { flex: 1; }
-  .cuadros-cantidad { flex: 0 0 8rem; order: 1; text-align: left; }
+  body { font-size: 1.0625rem; }
+  .pintado { --cuerpo: 47cqi; }
+  .pintado-3 { --cuerpo: 35cqi; }
+  .pintado-5 { --cuerpo: 24cqi; }
+  .pintado-6 { --cuerpo: 20cqi; }
+  .pintado-7 { --cuerpo: 17cqi; }
+  .pintado-9, .pintado-10 { --cuerpo: 12cqi; }
+  .cambio-precio { font-size: 1.75rem; }
+  .entrada { font-size: 1.1875rem; }
+  .cuadros { gap: 1rem; max-width: 48rem; }
+  .cuadros li { grid-template-columns: 5rem minmax(0, 1fr) 7.5rem; gap: 1.5rem; }
+  .cuadros-cantidad { font-size: 1.5rem; text-align: left; }
+  .ahora .cuadros-cantidad { font-size: 2.25rem; }
 }
 @media (min-width: 62rem) {
   section { padding-block: 4rem; }
-  .precio { padding-top: 2.25rem; }
+  .puesto > .mas { margin-top: 0; }
+  .hoy { padding-top: 1.25rem; }
+  .pestanas button { flex: none; min-width: 9rem; }
+  .cartel-hoy { padding: 1.1rem 1.5rem 1.35rem; max-width: 46rem; margin-block: 1.25rem 1.5rem; }
+  .indice ul { gap: 1.75rem; }
+  .tablero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 4rem; align-items: start; }
+  .tablero > div + div { margin-top: 0; }
+  .tablero-de-tres { grid-template-rows: auto 1fr; }
+  .tablero-de-tres > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+  .comprobacion { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: .75rem 3rem; }
+  .comprobacion ul { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
   .puesto { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; margin-top: 1rem; }
   .historia { padding-top: 1.75rem; }
   .canasta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
   .total-fijo { display: none; }
   .mayor .fila-ciudad { grid-template-columns: 10.75rem minmax(0, 1fr) 4.5rem; }
-  .toldo-dentro { grid-template-columns: auto auto; justify-content: space-between; align-items: end; }
-  .toldo nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 1.5rem; max-width: 27rem; margin-bottom: -.6rem; }
-  .toldo nav a { color: inherit; padding-block: .6rem; font-weight: 500; }
   .caso:has(table) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
   .fuentes { grid-template-columns: 1fr 1fr; gap: 4rem; }
 }

@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>¿A cómo? Precios de alimentos en Bolivia</title>
-<meta name="claude:search" content="Observatorio de precios de alimentos en los mercados de las ciudades capitales de Bolivia, mes a mes. Se elige un producto y una ciudad para ver el precio más reciente, su historia y en qué ciudad está más barato. También muestra precios al por mayor por día, calcula cuánto se compraba con Bs 100 en otros años y cuánto cuesta una canasta mensual propia. Explica qué errores tenía la fuente y qué se hizo con ellos.">
-<meta name="description" content="A cómo está la comida en los mercados de Bolivia: precio por ciudad, historia mes a mes, qué alcanza con Bs 100 y cuánto cuesta tu canasta.">
+<meta name="description" content="A cómo está hoy la comida en los mercados de Bolivia, cuánto cambió en una semana, su historia mes a mes y cuánto cuesta tu canasta.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="{% static 'web/icono.svg' %}">
@@ -17,20 +16,22 @@
 
 <header class="toldo">
   <div class="ancho toldo-dentro">
-    <div>
-      <h1>¿A cómo?</h1>
-      <p>Precios de alimentos en los mercados de Bolivia, mes a mes y ciudad por ciudad.</p>
-    </div>
-    <nav id="indice" aria-label="Secciones" hidden>
-      <a href="#t-mayor" data-ir="t-mayor" id="ir-mayor">Al por mayor</a>
-      <a href="#t-ciudades" data-ir="t-ciudades">Más barato</a>
-      <a href="#t-cien" data-ir="t-cien">Con Bs 100</a>
-      <a href="#t-canasta" data-ir="t-canasta">Mi canasta</a>
-      <a href="#t-errores" data-ir="t-errores">Errores hallados</a>
-      <a href="#t-fuentes" data-ir="t-fuentes">Fuentes</a>
-    </nav>
+    <h1>¿A cómo?</h1>
+    <p>Precios de alimentos en los mercados de Bolivia</p>
   </div>
 </header>
+<nav class="indice" id="indice" aria-label="Secciones" hidden>
+  <ul class="ancho">
+    <li><a href="#t-hoy" data-ir="t-hoy">Hoy</a></li>
+    <li><a href="#t-precio" data-ir="t-precio">Mes a mes</a></li>
+    <li><a href="#t-ciudades" data-ir="t-ciudades">Más barato</a></li>
+    <li><a href="#t-cien" data-ir="t-cien">Con Bs 100</a></li>
+    <li><a href="#t-canasta" data-ir="t-canasta">Mi canasta</a></li>
+    <li><a href="#t-mayor" data-ir="t-mayor">Al por mayor</a></li>
+    <li><a href="#t-errores" data-ir="t-errores">Errores</a></li>
+    <li><a href="#t-fuentes" data-ir="t-fuentes">Fuentes</a></li>
+  </ul>
+</nav>
 
 <main id="contenido" tabindex="-1">
   <div class="ancho aviso" id="estado" role="status">
@@ -42,8 +43,24 @@
   <div id="pagina" hidden>
     <p class="ancho aviso aviso-prueba" id="provisional" hidden>Estos son datos de prueba, todavía sin la limpieza final. No los uses como referencia.</p>
 
-    <section class="ancho precio" id="precio" aria-labelledby="t-precio">
-      <h2 id="t-precio" class="solo-lector">¿A cómo está?</h2>
+    <section class="ancho hoy" id="hoy" aria-labelledby="t-hoy" hidden>
+      <div class="hoy-cabeza">
+        <h2 id="t-hoy" tabindex="-1">Hoy en el mercado</h2>
+        <p id="fecha-hoy"></p>
+      </div>
+      <div class="pestanas" id="ciudades-hoy" role="group" aria-label="Ciudad"></div>
+      <div class="cartel cartel-hoy" id="titular-hoy" aria-live="polite"></div>
+      <p class="nota ayuda-hoy">Toca un producto para ver sus últimos días en cada ciudad. El cambio es contra hace una semana.</p>
+      <div class="tablero" id="tablero"></div>
+      <p class="nota" id="nota-hoy"></p>
+    </section>
+
+    <section class="precio" id="precio" aria-labelledby="t-precio">
+      <div class="ancho">
+      <div class="cabeza">
+        <h2 id="t-precio" tabindex="-1">La historia, mes a mes</h2>
+        <p class="entrada">Es otra medición: un precio por mes. No se compara con el de hoy.</p>
+      </div>
       <form class="pregunta" id="pregunta">
         <span aria-hidden="true">¿A cómo está</span>
         <label class="solo-lector" for="producto">Producto</label>
@@ -59,6 +76,11 @@
             <svg class="cuerda" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q200 40 400 4" vector-effect="non-scaling-stroke"/></svg>
             <div class="cartel" id="cartel" aria-live="polite"></div>
           </div>
+          <div class="monedas" id="monedas" role="group" aria-labelledby="t-monedas" hidden>
+            <span id="t-monedas">Ver en bolivianos</span>
+            <button type="button" id="moneda-epoca" aria-pressed="true">de entonces</button>
+            <button type="button" id="moneda-hoy" aria-pressed="false">del último mes</button>
+          </div>
           <dl class="cambios" id="cambios"></dl>
           <p class="nota" id="contexto" hidden></p>
         </div>
@@ -67,40 +89,6 @@
           <p class="nota" id="nota-serie"></p>
         </div>
       </div>
-    </section>
-
-    <section class="mayor" id="mayor" aria-labelledby="t-mayor" hidden>
-      <div class="ancho">
-        <div class="cabeza">
-          <h2 id="t-mayor" tabindex="-1">Al por mayor, día a día</h2>
-          <p class="entrada">Este es otro precio: el que paga quien compra por quintal, arroba o en cantidad para revender. El de arriba es el de quien compra por kilo en el mercado, y llega mes a mes. No se comparan directamente.</p>
-        </div>
-        <form class="pregunta pregunta-mayor" id="pregunta-mayor">
-          <label class="solo-lector" for="producto-mayor">Producto al por mayor</label>
-          <span class="eleccion"><span id="producto-mayor-texto" aria-hidden="true"></span><select id="producto-mayor"></select></span>
-          <span aria-hidden="true">en</span>
-          <label class="solo-lector" for="ciudad-mayor">Ciudad para el precio al por mayor</label>
-          <span class="eleccion"><span id="ciudad-mayor-texto" aria-hidden="true"></span><select id="ciudad-mayor"></select></span>
-        </form>
-        <div class="puesto">
-          <div>
-            <div class="cartel carton" id="cartel-mayor" aria-live="polite"></div>
-            <dl class="cambios" id="cambios-mayor"></dl>
-          </div>
-          <div id="grafico-dias"></div>
-        </div>
-        <div class="puesto puesto-parejo">
-          <div>
-            <h3 id="titulo-plazas"></h3>
-            <p class="nota nota-pegada" id="resumen-plazas"></p>
-            <ol class="barras" id="lista-plazas"></ol>
-            <p class="nota" id="nota-plazas"></p>
-          </div>
-          <div>
-            <div id="grafico-mayor"></div>
-            <p class="nota" id="nota-mayor"></p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -121,7 +109,6 @@
         </div>
         <ol class="cuadros" id="lista-cien"></ol>
         <p class="nota" id="nota-cien"></p>
-        <button type="button" class="boton" data-ir="producto">Elegir otro producto o ciudad</button>
       </div>
     </section>
 
@@ -138,9 +125,13 @@
             <p id="estado-canasta" class="estado-canasta"></p>
           </div>
           <div id="productos-canasta"></div>
+          <div class="agregar">
+            <label for="agregar">Agregar otro producto</label>
+            <select id="agregar"></select>
+          </div>
           <div class="acciones">
-            <button type="button" class="boton" id="restablecer">Restablecer el ejemplo</button>
-            <button type="button" class="boton" id="vaciar">Poner todo en cero</button>
+            <button type="button" class="boton" id="restablecer">Volver al ejemplo</button>
+            <button type="button" class="boton" id="vaciar">Vaciar</button>
           </div>
           <p class="total-fijo" id="total-fijo" aria-hidden="true"></p>
         </form>
@@ -148,19 +139,60 @@
           <div class="mandil"><div class="cartel cartel-total" id="cartel-total" aria-live="polite"></div></div>
           <div class="faltan" id="faltan" hidden></div>
           <dl class="cambios" id="cambios-canasta"></dl>
-          <div id="grafico-canasta"></div>
-          <p class="nota" id="nota-canasta"></p>
+          <details class="mas" id="mas-canasta">
+            <summary>Ver cuánto costó mes a mes</summary>
+            <div id="grafico-canasta"></div>
+            <p class="nota" id="nota-canasta"></p>
+          </details>
         </div>
+      </div>
+    </section>
+
+    <section class="mayor" id="mayor" aria-labelledby="t-mayor" hidden>
+      <div class="ancho">
+        <div class="cabeza">
+          <h2 id="t-mayor" tabindex="-1">Al por mayor, día a día</h2>
+          <p class="entrada">Lo que paga quien compra por quintal, arroba o en cantidad para revender. Es otro precio: no se compara con el de la casera.</p>
+        </div>
+        <form class="pregunta pregunta-mayor" id="pregunta-mayor">
+          <label class="solo-lector" for="producto-mayor">Producto al por mayor</label>
+          <span class="eleccion"><span id="producto-mayor-texto" aria-hidden="true"></span><select id="producto-mayor"></select></span>
+          <span aria-hidden="true">en</span>
+          <label class="solo-lector" for="ciudad-mayor">Ciudad para el precio al por mayor</label>
+          <span class="eleccion"><span id="ciudad-mayor-texto" aria-hidden="true"></span><select id="ciudad-mayor"></select></span>
+        </form>
+        <div class="puesto">
+          <div>
+            <div class="cartel carton" id="cartel-mayor" aria-live="polite"></div>
+            <dl class="cambios" id="cambios-mayor"></dl>
+          </div>
+          <details class="mas" id="mas-dias"><summary>Ver día por día</summary><div id="grafico-dias"></div></details>
+        </div>
+        <details class="mas" id="mas-mayor">
+        <summary>Ver cada ciudad y la historia por mes</summary>
+        <div class="puesto puesto-parejo">
+          <div>
+            <h3 id="titulo-plazas"></h3>
+            <p class="nota nota-pegada" id="resumen-plazas"></p>
+            <ol class="barras" id="lista-plazas"></ol>
+            <p class="nota" id="nota-plazas"></p>
+          </div>
+          <div>
+            <div id="grafico-mayor"></div>
+            <p class="nota" id="nota-mayor"></p>
+          </div>
+        </div>
+        </details>
       </div>
     </section>
 
     <section class="ancho" id="errores" aria-labelledby="t-errores">
       <div class="cabeza">
         <h2 id="t-errores" tabindex="-1">Lo que la fuente tenía mal</h2>
-        <p class="entrada">Los datos abiertos también traen errores. Antes de publicar buscamos precios copiados de otro producto, unidades equivocadas y saltos sin explicación. Lo dudoso se aparta: nunca se rellena con un precio inventado.</p>
+        <p class="entrada">Buscamos unidades equivocadas, precios copiados, meses cambiados y productos con el nombre de otro. Lo dudoso se aparta: nunca se rellena con un precio inventado.</p>
       </div>
+      <div class="comprobacion" id="comprobacion" hidden></div>
       <div id="casos"></div>
-      <dl class="cifras" id="cifras"></dl>
       <p class="nota" id="nota-cifras"></p>
     </section>
 
@@ -170,6 +202,7 @@
         <div>
           <ul class="lista-fuentes" id="lista-fuentes"></ul>
           <p id="fechas"></p>
+          <details><summary>Licencias y atribuciones</summary><ul class="licencias" id="licencias"></ul></details>
           {% if url_api or url_codigo %}<ul class="enlaces">
             {% if url_api %}<li><a href="{{ url_api }}">Usar estos datos desde la API</a></li>{% endif %}
             {% if url_codigo %}<li><a href="{{ url_codigo }}">Ver el código del proyecto</a></li>{% endif %}
@@ -178,11 +211,10 @@
         <div>
           <h3>Qué no dicen estos precios</h3>
           <ul class="limites">
-            <li>Son precios de mercados de ciudades capitales. En provincias o en otra zona pueden ser distintos.</li>
-            <li>Los de mercado son un precio por mes. No muestran lo que pasó de una semana a otra.</li>
-            <li id="limite-mayor" hidden>Los precios al por mayor vienen de otra fuente y son de compras grandes. El Alto solo tiene de esos.</li>
-            <li>No son de una tienda ni una oferta: la casera de la esquina puede vender más caro o más barato.</li>
-            <li>Son bolivianos de cada mes, sin descontar la inflación.</li>
+            <li>Son de mercados de ciudades capitales y El Alto. En provincias o en otra zona pueden ser distintos.</li>
+            <li>No son una oferta: la casera de la esquina puede vender más caro o más barato.</li>
+            <li>El precio de hoy, el de mes a mes<span id="limite-mayor" hidden> y el de por mayor</span> son mediciones distintas. Por eso nunca van en la misma línea.</li>
+            <li id="limite-inflacion">Solo la historia mes a mes puede verse sin la inflación. «Con Bs 100», la canasta y el por mayor no descuentan la inflación.</li>
           </ul>
         </div>
       </div>

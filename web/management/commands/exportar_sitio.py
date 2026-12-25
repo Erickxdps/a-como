@@ -11,6 +11,7 @@ from django.template.loader import render_to_string
 
 from api.views import texto_instantanea
 from precios.models import PrecioPublicado
+from web.seguridad import EN_LA_PAGINA
 
 
 class Command(BaseCommand):
@@ -35,6 +36,8 @@ class Command(BaseCommand):
         })
         # /estaticos/web/x.css -> web/x.css, para que funcione en cualquier subcarpeta
         html = re.sub(rf'(["\']){re.escape(settings.STATIC_URL)}', r"\1", html)
+        juego = '<meta charset="utf-8">'
+        html = html.replace(juego, f'{juego}\n<meta http-equiv="Content-Security-Policy" content="{EN_LA_PAGINA}">', 1)
 
         shutil.rmtree(carpeta / "web", ignore_errors=True)
         shutil.copytree(finders.find("web"), carpeta / "web")

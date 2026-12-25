@@ -21,6 +21,12 @@ const deDia = (dia) => new Date(dia * 864e5);
 export const mesDelDia = (dia) => deDia(dia).getUTCFullYear() * 12 + deDia(dia).getUTCMonth();
 export const numeroDia = (dia) => deDia(dia).getUTCDate();
 export const diaCorto = (dia) => `${numeroDia(dia)}\u00a0${NOMBRES[mesDelDia(dia) % 12]}`;
+const SEMANA = ["jueves", "viernes", "sábado", "domingo", "lunes", "martes", "miércoles"]; // el dia 0 fue jueves
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+export const diaSemana = (dia) => SEMANA[((dia % 7) + 7) % 7];
+export const diaEnPalabras = (dia) => `${diaSemana(dia)} ${numeroDia(dia)} de ${MESES[mesDelDia(dia) % 12]}`;
+/** El dia de hoy en el reloj de quien mira, con la misma cuenta que los datos. */
+export const diaDeQuienMira = (ahora = new Date()) => Date.UTC(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()) / 864e5;
 export const nombreDia = (dia) => `${numeroDia(dia)}\u00a0${nombreMes(mesDelDia(dia))}`;
 
 export function numero(valor, decimales = 0) {
@@ -29,6 +35,18 @@ export function numero(valor, decimales = 0) {
   return signo + entero.replace(/\B(?=(\d{3})+$)/g, ".") + (resto ? `,${resto}` : "");
 }
 export const bs = (valor) => `Bs\u00a0${numero(valor, 2)}`;
+/** Lo que se paga por la libra, la arroba o el quintal. Un monto grande y redondo va sin centavos: "Bs 390". */
+export function bsVenta(precio, producto) {
+  const monto = Math.round(precio * producto.contenido * 100 + 1e-6) / 100;
+  return monto >= 100 && Number.isInteger(monto) ? `Bs\u00a0${numero(monto)}` : bs(monto);
+}
+/** "la libra", "las 6 libras", "el maple de 30", "25 unidades". */
+export function ventaConArticulo(venta) {
+  if (/^\d/.test(venta)) return /^\S+ \S*as(\s|$)/i.test(venta) ? `las ${venta}` : /^\S+ \S*os(\s|$)/i.test(venta) ? `los ${venta}` : venta;
+  return `${/^\S*(a|dad)(\s|$)/i.test(venta) ? "la" : "el"} ${venta}`;
+}
+/** "la pierna de cerdo", "el tomate", "el haba verde". */
+export const conArticulo = (nombre) => `${/^\S*a(\s|$)/i.test(nombre) && !/^haba(\s|$)/i.test(nombre) ? "la" : "el"} ${enFrase(nombre)}`;
 // Cantidades: un decimal solo cuando dice algo (5,4 kilos, pero 120 panes).
 export const cantidad = (valor) => numero(valor, valor < 100 && Math.round(valor * 10) % 10 ? 1 : 0);
 
@@ -50,11 +68,11 @@ export function enLista(partes) {
 
 export function comparar(antes, ahora) {
   const cambio = Math.round((ahora / antes - 1) * 100);
-  const porcentaje = `${numero(Math.abs(cambio))} %`;
-  if (cambio === 0) return { sentido: "igual", porcentaje, texto: "casi lo mismo" };
+  const porcentaje = `${numero(Math.abs(cambio))}\u00a0%`;
+  if (cambio === 0) return { sentido: "igual", porcentaje, texto: "casi lo mismo", verbo: "Casi igual" };
   return cambio > 0
-    ? { sentido: "sube", porcentaje, texto: `${porcentaje} más` }
-    : { sentido: "baja", porcentaje, texto: `${porcentaje} menos` };
+    ? { sentido: "sube", porcentaje, texto: `${porcentaje} más`, verbo: `Subió ${porcentaje}` }
+    : { sentido: "baja", porcentaje, texto: `${porcentaje} menos`, verbo: `Bajó ${porcentaje}` };
 }
 
 /** Una fila de valores mensuales que empieza en `desde`. Lo que falta es null. */
@@ -64,6 +82,8 @@ export class Serie {
     this.valores = valores;
     this.apartados = extra.apartados || 0;
     this.convertidos = extra.convertidos || 0;
+    this.renombrados = extra.renombrados || 0;
+    this.fuenteHasta = extra.fuenteHasta ?? null; // el ultimo mes que trae la fuente, aunque lo hayamos apartado
   }
   en(mes) {
     return this.valores[mes - this.desde] ?? null;
@@ -88,6 +108,19 @@ export class Serie {
     }
     return null;
   }
+}
+
+/**
+ * La serie llevada a bolivianos del mes `base`: precio x indice[base] / indice[mes].
+ * Los meses que no tienen indice quedan sin dato.
+ */
+export function descontarInflacion(serie, ipc, base) {
+  const valores = serie.valores.map((v, i) => {
+    const indice = ipc.en(serie.desde + i);
+    return v === null || !indice ? null : (v * ipc.en(base)) / indice;
+  });
+  const vacios = valores.findIndex((v) => v !== null);
+  return vacios < 0 ? null : new Serie(serie.desde + vacios, valores.slice(vacios), serie);
 }
 
 /** Los dos puntos de comparacion que usa toda la pagina: un anio antes y el mismo mes de 2020. */
@@ -122,30 +155,31 @@ export function porCategoria(productos) {
 
 const DIAS_PARA_VIEJO = 45;
 
-/** Precios al por mayor: por dia en el ultimo mes y en promedio mensual desde antes. */
-export class Mayorista {
+/** Precios por dia (al por mayor o al por menor) y su promedio mensual, si ya hay uno. */
+export class Diarios {
   constructor(crudo, ciudades) {
     this.hoy = aDia(crudo.ultimo_dia);
     this.series = new Map();
     for (const s of lista(crudo.series)) {
-      const meses = new Serie(aMes(s.desde), lista(s.meses), s);
+      const meses = s.desde ? new Serie(aMes(s.desde), lista(s.meses), s) : new Serie(0, [], s);
       const pares = lista(s.dias).map(([dia, precio]) => [aDia(dia), precio]).sort((a, b) => a[0] - b[0]);
       if (!pares.length && meses.ultimo === null) continue;
       let dias = null;
       if (pares.length) {
-        const desde = pares[0][0] - numeroDia(pares[0][0]) + 1; // del dia 1 al ultimo con dato
+        const fin = pares[pares.length - 1][0], uno = fin - numeroDia(fin) + 1;
+        const desde = Math.min(pares[0][0], uno); // desde el dia 1 del mes o antes, si hay
         const valores = Array(pares[pares.length - 1][0] - desde + 1).fill(null);
         for (const [dia, precio] of pares) valores[dia - desde] = precio;
         dias = new Serie(desde, valores);
       }
-      this.series.set(`${s.producto}|${s.ciudad}`, { producto: s.producto, ciudad: s.ciudad, meses, dias });
+      this.series.set(`${s.producto}|${s.ciudad}`, { producto: s.producto, ciudad: s.ciudad, meses, dias, pares });
     }
     const hay = (campo, slug) => [...this.series.values()].some((s) => s[campo] === slug);
     this.productos = lista(crudo.productos).filter((p) => hay("producto", p.slug));
     this.ciudades = ciudades.filter((c) => hay("ciudad", c.slug));
   }
   producto(slug) { return this.productos.find((p) => p.slug === slug); }
-  equivalente(minorista) { return this.productos.find((p) => p.minorista === minorista) || null; }
+  equivalente(slug) { return this.productos.find((p) => p.equivalente === slug) || null; }
   serie(producto, ciudad) { return this.series.get(`${producto}|${ciudad}`) || null; }
 
   /** El precio mas nuevo de una serie: el de su ultimo dia o, si no trae dias, el promedio de su ultimo mes. */
@@ -161,13 +195,32 @@ export class Mayorista {
   }
 }
 
+/**
+ * El precio de hace una semana: el dia mas viejo entre 5 y 9 dias antes del ultimo.
+ * Si no hay ninguno devuelve null, y entonces no se dice cuanto cambio.
+ */
+export function haceUnaSemana(pares) {
+  const ultimo = pares[pares.length - 1][0];
+  return pares.find(([dia]) => ultimo - dia >= 5 && ultimo - dia <= 9) || null;
+}
+
+function diarios(parte, crudo) {
+  const d = parte ? new Diarios(parte, lista(crudo.ciudades)) : null;
+  return d?.productos.length ? d : null;
+}
+
+const MESES_RECIENTES = 6;
+
 export class Datos {
   constructor(crudo) {
     this.crudo = crudo;
     this.series = new Map();
+    this.apartadas = new Set(); // la fuente las trae, pero no quedo ningun precio publicado
     for (const s of lista(crudo.series)) {
-      const serie = new Serie(aMes(s.desde), lista(s.precios), s);
-      if (serie.ultimo !== null) this.series.set(`${s.producto}|${s.ciudad}`, serie);
+      const clave = `${s.producto}|${s.ciudad}`;
+      const serie = s.desde && new Serie(aMes(s.desde), lista(s.precios), { ...s, fuenteHasta: s.hasta ? aMes(s.hasta) : null });
+      if (serie && serie.ultimo !== null) this.series.set(clave, serie);
+      else if (s.apartados) this.apartadas.add(clave);
     }
     const conSerie = (parte, slug) => [...this.series.keys()].some((k) => k.split("|")[parte] === slug);
     this.productos = lista(crudo.productos).filter((p) => conSerie(0, p.slug));
@@ -175,17 +228,21 @@ export class Datos {
     if (!this.productos.length || !this.ciudades.length) throw new Error("la instantánea no trae precios");
     this.ultimoMes = Math.max(...[...this.series.values()].map((s) => s.ultimo));
     this.fuentes = lista(crudo.fuentes);
-    this.mayorista = crudo.mayorista ? new Mayorista(crudo.mayorista, lista(crudo.ciudades)) : null;
-    if (!this.mayorista?.productos.length) this.mayorista = null;
+    this.mayorista = diarios(crudo.mayorista, crudo);
+    this.diario = diarios(crudo.minorista_diario, crudo);
     this.calidad = crudo.calidad || {};
   }
   producto(slug) { return this.productos.find((p) => p.slug === slug); }
   ciudad(slug) { return this.ciudades.find((c) => c.slug === slug); }
   serie(producto, ciudad) { return this.series.get(`${producto}|${ciudad}`) || null; }
+  todoApartado(producto, ciudad) { return this.apartadas.has(`${producto}|${ciudad}`); }
+
+  /** Tiene algun precio en los ultimos seis meses. Lo que no, se ofrece aparte. */
+  reciente(producto, ciudad) { return this.serie(producto, ciudad)?.ultimo > this.ultimoMes - MESES_RECIENTES; }
 
   get categorias() { return porCategoria(this.productos); }
 
-  /** ipc o dolar como Serie, o null si no vino. */
+  /** El indice pedido ("ipc") como Serie, o null si no vino. */
   indicador(clave) {
     const i = this.crudo.indicadores?.[clave];
     if (!i || !Array.isArray(i.valores) || !i.desde) return null;

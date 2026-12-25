@@ -5,15 +5,15 @@ const LUGAR = "a-como:canasta";
 export const MAXIMO = 9999;
 
 // Cantidades del ejemplo. Se buscan por el comienzo del nombre corto porque hay varios arroces o fideos.
-const EJEMPLO = [["pollo", 4], ["carne", 3], ["huevo", 60], ["leche", 8], ["pan", 150], ["harina", 2],
-  ["arroz", 5], ["papa", 10], ["fideo", 3], ["azucar", 4], ["aceite", 2]];
+const EJEMPLO = [["pollo", 4], ["huevo", 60], ["pan", 150], ["arroz", 5], ["papa", 10]];
 
-export function canastaEjemplo(datos) {
+/** Solo entra lo que tiene precio reciente en la ciudad; entre varios parecidos, el que se consigue en mas ciudades. */
+export function canastaEjemplo(datos, ciudad) {
   const cantidades = new Map();
-  const ciudades = (p) => datos.ciudades.filter((c) => datos.serie(p.slug, c.slug)?.ultimo >= datos.ultimoMes - 5).length;
+  const ciudades = (p) => datos.ciudades.filter((c) => datos.reciente(p.slug, c.slug)).length;
   for (const [comienzo, cuanto] of EJEMPLO) {
     const [mejor] = datos.productos
-      .filter((p) => p.slug === comienzo || p.slug.startsWith(`${comienzo}-`))
+      .filter((p) => (p.slug === comienzo || p.slug.startsWith(`${comienzo}-`)) && datos.reciente(p.slug, ciudad))
       .sort((a, b) => ciudades(b) - ciudades(a));
     if (mejor) cantidades.set(mejor.slug, cuanto);
   }
@@ -39,7 +39,7 @@ export function recordar() {
   try {
     const guardado = JSON.parse(localStorage.getItem(LUGAR));
     if (!guardado || typeof guardado !== "object" || Array.isArray(guardado)) return null;
-    return new Map(Object.entries(guardado).filter(([, v]) => leerCantidad(v) !== null).map(([k, v]) => [k, Number(v)]));
+    return new Map(Object.entries(guardado).filter(([, v]) => leerCantidad(v) > 0).map(([k, v]) => [k, Number(v)]));
   } catch { return null; }
 }
 export function olvidar() {
