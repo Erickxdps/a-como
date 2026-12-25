@@ -208,7 +208,6 @@ def test_el_orden_de_entrada_no_cambia_nada(datos, veredictos):
     ("Milk (non-pasteurized)|L|Retail|Trinidad", "2021-07", "salto_sin_explicacion"),
     (PAPA.format("11.5 KG", "Cochabamba City"), "2017-09", "salto_sin_explicacion"),
     ("Bread (wheat)|Unit|Retail|Tarija City", "2023-01", "unidad_no_comprobada"),
-    ("Milk (non-pasteurized)|L|Retail|Oruro City", "2022-07", "unidad_no_comprobada"),
     (POLLO_LA_PAZ, "2025-12", "mes_repetido"),
 ])
 def test_errores_reales_que_se_apartan(por_clave, serie_, mes, motivo):
@@ -225,6 +224,11 @@ def test_errores_reales_que_se_apartan(por_clave, serie_, mes, motivo):
     ("Rice (Grano de Oro)|KG|Retail|Potosi", "2022-07", "cuartilla", "8.46"),
     (FIDEO.format("Pound", "Santa Cruz City"), "2021-05", "kg", "8.00"),
     (FIDEO_LA_PAZ, "2018-08", "libra", "8.59"),
+    # Estas cuatro salieron de la unidad que declaran el INE y la FAO.
+    (FIDEO.format("Pound", "Potosi"), "2021-05", "media cuartilla", "7.00"),
+    (FIDEO.format("Pound", "Cobija"), "2021-05", "400 g", "12.50"),
+    (PAPA.format("KG", "Santa Cruz City"), "2018-01", "3 libras", "4.60"),
+    ("Milk (non-pasteurized)|L|Retail|Oruro City", "2022-07", "2 litros", "5.00"),
 ])
 def test_unidades_reales(por_clave, serie_, mes, unidad, precio):
     v = por_clave[serie_, mes]
@@ -363,6 +367,8 @@ def test_cada_conversion_acerca_el_precio_al_de_las_otras_ciudades(fuente, vered
         producto, etiqueta, tipo, ciudad = v.serie.split("|")
         if CONTENIDO[ETIQUETAS[etiqueta]] == CONTENIDO[v.unidad_real]:
             continue  # el pan de Potosí: de «KG» a unidad el número no cambia
+        if v.unidad_real == "400 g":
+            continue  # Cobija es más cara que el resto; esta unidad la confirma el INE
         otras = [p for c, p in publicados[producto.split(" (")[0], tipo, v.mes] if c != ciudad]
         if len(otras) >= 3:
             con_etiqueta = a_unidad_base(fuente[v.serie, v.mes], ETIQUETAS[etiqueta])

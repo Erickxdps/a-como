@@ -4,7 +4,7 @@ import django_filters as filtros
 from django.core.exceptions import ValidationError
 from django.forms import CharField
 
-from precios.models import Precio, PrecioMayorista, PrecioPublicado
+from precios.models import Precio, PrecioDeMercado, PrecioPublicado, ProductoDeMercado
 
 
 class CampoMes(CharField):
@@ -48,16 +48,17 @@ class FiltroCalidad(filtros.FilterSet):
         fields = []
 
 
-class FiltroMayorista(filtros.FilterSet):
-    producto = filtros.CharFilter("producto__slug", label="Producto, por ejemplo arroz-de-segunda")
+class FiltroMercado(filtros.FilterSet):
+    tipo = filtros.ChoiceFilter("producto__tipo", choices=ProductoDeMercado.Tipo.choices, label="minorista o mayorista")
+    producto = filtros.CharFilter("producto__slug", label="Producto, por ejemplo tomate")
     ciudad = filtros.CharFilter("ciudad__slug", label="Ciudad, por ejemplo el-alto")
-    periodo = filtros.ChoiceFilter(choices=PrecioMayorista.Periodo.choices, label="dia, o mes para el promedio")
+    periodo = filtros.ChoiceFilter(choices=PrecioDeMercado.Periodo.choices, label="dia, o mes para el promedio")
     desde = filtros.DateFilter("fecha", "gte", label="Fecha, como 2026-12-01")
     hasta = filtros.DateFilter("fecha", "lte", label="Fecha, como 2026-12-18")
     apartados = filtros.BooleanFilter("motivo", method="ver_apartados", label="true para ver solo lo que se apartó")
 
     class Meta:
-        model = PrecioMayorista
+        model = PrecioDeMercado
         fields = []
 
     def filter_queryset(self, queryset):

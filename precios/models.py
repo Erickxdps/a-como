@@ -116,7 +116,7 @@ class Precio(models.Model):
         max_digits=12, decimal_places=4, null=True, blank=True, help_text="Bs por kilo, litro o unidad."
     )
     estado = models.CharField(max_length=10, choices=Estado, default=Estado.OK)
-    unidad_real = models.CharField(max_length=10, blank=True)
+    unidad_real = models.CharField(max_length=20, blank=True)
     motivo = models.CharField(max_length=40, blank=True)
     detalle = models.CharField(max_length=400, blank=True)
     gemela = models.ForeignKey(Serie, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
@@ -142,55 +142,63 @@ class Precio(models.Model):
         return f"{self.serie} {self.mes:%Y-%m}"
 
 
-class ProductoMayorista(models.Model):
-    """Lo que publica el SIIP. Va aparte porque es otro precio: el de quien compra por quintal o en gancho."""
+class ProductoDeMercado(models.Model):
+    """Lo que publican por dia el SIIP (al por mayor) y el OAP (al por menor), como se vende en el mercado."""
 
-    slug = models.SlugField(unique=True)
+    class Tipo(models.TextChoices):
+        MAYORISTA = "mayorista", "al por mayor"
+        MINORISTA = "minorista", "al por menor"
+
+    tipo = models.CharField(max_length=9, choices=Tipo)
+    slug = models.SlugField()
     nombre = models.CharField(max_length=80)
     categoria = models.CharField(max_length=40)
     unidad = models.CharField(max_length=6, choices=Producto.Unidad)
-    venta = models.CharField(max_length=30, help_text="Como se vende: quintal de 46 kg, arroba de 11,5 kg...")
+    venta = models.CharField(max_length=30, help_text="Como se vende: quintal de 46 kg, 6 libras, maple de 30...")
     contenido = models.DecimalField(max_digits=7, decimal_places=3, help_text="Kilos, litros o unidades que trae.")
-    minorista = models.ForeignKey(
-        Producto, on_delete=models.SET_NULL, null=True, blank=True, related_name="mayoristas",
-        help_text="El mismo producto al por menor, si existe.",
+    equivalente = models.ForeignKey(
+        Producto, on_delete=models.SET_NULL, null=True, blank=True, related_name="en_el_mercado",
+        help_text="El mismo producto en la serie mensual, si existe.",
     )
     orden = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ["orden"]
-        verbose_name_plural = "productos mayoristas"
+        ordering = ["tipo", "orden"]
+        verbose_name_plural = "productos de mercado"
+        constraints = [models.UniqueConstraint(fields=["tipo", "slug"], name="producto_unico_por_tipo")]
 
     def __str__(self):
-        return self.nombre
+        return f"{self.nombre} ({self.get_tipo_display()})"
 
 
-class PrecioMayorista(models.Model):
+class PrecioDeMercado(models.Model):
     class Periodo(models.TextChoices):
         DIA = "dia", "día"
         MES = "mes", "promedio del mes"
 
-    producto = models.ForeignKey(ProductoMayorista, on_delete=models.CASCADE, related_name="precios")
-    ciudad = models.ForeignKey(Ciudad, on_delete=models.PROTECT, related_name="mayoristas")
+    producto = models.ForeignKey(ProductoDeMercado, on_delete=models.CASCADE, related_name="precios")
+    ciudad = models.ForeignKey(Ciudad, on_delete=models.PROTECT, related_name="de_mercado")
     periodo = models.CharField(max_length=3, choices=Periodo)
     fecha = models.DateField(help_text="El dia, o el primer dia del mes.")
     precio_venta = models.DecimalField(max_digits=12, decimal_places=4, help_text="Tal como lo publica la fuente.")
-    precio_base = models.DecimalField(max_digits=12, decimal_places=4, null=True, blank=True)
+    precio_base = models.DecimalField(
+        max_digits=12, decimal_places=4, null=True, blank=True, help_text="Bs por kilo, litro o unidad."
+    )
     motivo = models.CharField(max_length=40, blank=True, help_text="Por que se aparto. Vacio: se publica.")
-    recoleccion = models.ForeignKey(Recoleccion, on_delete=models.PROTECT, related_name="mayoristas")
+    recoleccion = models.ForeignKey(Recoleccion, on_delete=models.PROTECT, related_name="de_mercado")
 
     class Meta:
         ordering = ["fecha"]
-        verbose_name_plural = "precios mayoristas"
+        verbose_name_plural = "precios de mercado"
         constraints = [
-            models.UniqueConstraint(fields=["producto", "ciudad", "periodo", "fecha"], name="un_mayorista_por_fecha"),
+            models.UniqueConstraint(fields=["producto", "ciudad", "periodo", "fecha"], name="un_precio_por_fecha"),
             models.CheckConstraint(condition=Q(precio_venta__gt=0), name="precio_venta_positivo"),
             models.CheckConstraint(
                 condition=(Q(motivo="") & Q(precio_base__isnull=False)) | (~Q(motivo="") & Q(precio_base__isnull=True)),
-                name="mayorista_apartado_no_se_publica",
+                name="de_mercado_apartado_no_se_publica",
             ),
         ]
-        indexes = [models.Index(fields=["periodo", "fecha"], name="mayorista_por_fecha")]
+        indexes = [models.Index(fields=["periodo", "fecha"], name="de_mercado_por_fecha")]
 
     def __str__(self):
         return f"{self.producto} {self.ciudad} {self.fecha}"
@@ -210,7 +218,7 @@ class CambioDeFuente(models.Model):
 
 
 class Indicador(models.Model):
-    """Series que ayudan a leer los precios: inflacion y dolar."""
+    """Series que ayudan a leer los precios: por ahora, la inflacion."""
 
     slug = models.SlugField(unique=True)
     nombre = models.CharField(max_length=120)

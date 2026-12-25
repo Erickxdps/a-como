@@ -16,15 +16,15 @@ from rest_framework.views import APIView
 from precios.models import (
     Ciudad,
     Precio,
-    PrecioMayorista,
+    PrecioDeMercado,
     PrecioPublicado,
     Producto,
-    ProductoMayorista,
+    ProductoDeMercado,
     Recoleccion,
 )
 
 from . import serializers as s
-from .filtros import CampoMes, FiltroCalidad, FiltroMayorista, FiltroPrecios
+from .filtros import CampoMes, FiltroCalidad, FiltroMercado, FiltroPrecios
 from .instantanea import armar
 
 PUBLICADOS = PrecioPublicado.objects.select_related("producto", "ciudad").order_by(
@@ -93,23 +93,23 @@ class Comparar(APIView):
         )
 
 
-class ProductosMayoristas(generics.ListAPIView):
-    """Los productos con precio al por mayor y cómo se venden."""
+class ProductosDeMercado(generics.ListAPIView):
+    """Los productos con precio por día, al por menor y al por mayor, y cómo se venden."""
 
-    queryset = ProductoMayorista.objects.select_related("minorista")
-    serializer_class = s.ProductoMayoristaSerializer
+    queryset = ProductoDeMercado.objects.select_related("equivalente")
+    serializer_class = s.ProductoDeMercadoSerializer
     pagination_class = None
     filter_backends = []
 
 
-class Mayorista(generics.ListAPIView):
-    """Precios al por mayor, por día y promedio de cada mes, del más nuevo al más viejo."""
+class Mercado(generics.ListAPIView):
+    """Precios por día (y promedio de cada mes, si la fuente lo trae), del más nuevo al más viejo."""
 
-    queryset = PrecioMayorista.objects.select_related("producto", "ciudad").order_by(
-        "-fecha", "producto__orden", "ciudad__orden", "periodo"
+    queryset = PrecioDeMercado.objects.select_related("producto", "ciudad").order_by(
+        "-fecha", "producto__tipo", "producto__orden", "ciudad__orden", "periodo"
     )
-    serializer_class = s.PrecioMayoristaSerializer
-    filterset_class = FiltroMayorista
+    serializer_class = s.PrecioDeMercadoSerializer
+    filterset_class = FiltroMercado
 
 
 class Calidad(generics.ListAPIView):

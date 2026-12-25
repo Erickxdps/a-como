@@ -44,13 +44,13 @@ class SerieAdmin(SoloLectura):
     search_fields = ["clave"]
 
 
-@admin.register(models.PrecioMayorista)
-class PrecioMayoristaAdmin(SoloLectura):
+@admin.register(models.PrecioDeMercado)
+class PrecioDeMercadoAdmin(SoloLectura):
     list_display = ["producto", "ciudad", "periodo", "fecha", "precio_venta", "precio_base", "motivo"]
-    list_filter = ["periodo", "motivo", "ciudad", "producto"]
+    list_filter = ["producto__tipo", "periodo", "motivo", "ciudad"]
     date_hierarchy = "fecha"
     list_select_related = ["producto", "ciudad"]
 
 
-admin.site.register([models.Fuente, models.Ciudad, models.Producto, models.ProductoMayorista, models.Indicador])
+admin.site.register([models.Fuente, models.Ciudad, models.Producto, models.ProductoDeMercado, models.Indicador])
 admin.site.site_header = "¿A cómo? - datos"

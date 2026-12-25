@@ -3,10 +3,10 @@ from rest_framework import serializers
 from precios.models import (
     Ciudad,
     Precio,
-    PrecioMayorista,
+    PrecioDeMercado,
     PrecioPublicado,
     Producto,
-    ProductoMayorista,
+    ProductoDeMercado,
     Recoleccion,
 )
 
@@ -53,15 +53,18 @@ class PrecioSerializer(serializers.ModelSerializer):
         return variacion(p.precio, p.hace_un_anio)
 
 
-class ProductoMayoristaSerializer(serializers.ModelSerializer):
-    minorista = serializers.SlugField(source="minorista.slug", default=None, allow_null=True)
+class ProductoDeMercadoSerializer(serializers.ModelSerializer):
+    equivalente = serializers.SlugField(
+        source="equivalente.slug", default=None, allow_null=True, help_text="El mismo producto en /productos/."
+    )
 
     class Meta:
-        model = ProductoMayorista
-        fields = ["slug", "nombre", "categoria", "unidad", "venta", "contenido", "minorista"]
+        model = ProductoDeMercado
+        fields = ["tipo", "slug", "nombre", "categoria", "unidad", "venta", "contenido", "equivalente"]
 
 
-class PrecioMayoristaSerializer(serializers.ModelSerializer):
+class PrecioDeMercadoSerializer(serializers.ModelSerializer):
+    tipo = serializers.CharField(source="producto.tipo")
     producto = serializers.SlugField(source="producto.slug")
     ciudad = serializers.SlugField(source="ciudad.slug")
     venta = serializers.CharField(source="producto.venta")
@@ -72,8 +75,8 @@ class PrecioMayoristaSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
-        model = PrecioMayorista
-        fields = ["producto", "ciudad", "periodo", "fecha", "precio", "unidad", "precio_venta", "venta", "motivo"]
+        model = PrecioDeMercado
+        fields = ["tipo", "producto", "ciudad", "periodo", "fecha", "precio", "unidad", "precio_venta", "venta", "motivo"]
 
 
 class PuestoSerializer(serializers.Serializer):

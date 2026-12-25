@@ -25,7 +25,7 @@ services:
 
   preparar:
     <<: *app
-    command: sh -c "python manage.py migrate && python manage.py recolectar --archivo datos/crudos/wfp_bolivia_2026-11-15.csv"
+    command: sh -c "python manage.py migrate && python manage.py recolectar --guardado"
     depends_on: { bd: { condition: service_healthy } }
 
   web:

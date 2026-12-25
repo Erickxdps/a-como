@@ -126,3 +126,8 @@ def guardar(rec, contenido, ultima):
         CambioDeFuente(precio_id=i, recoleccion=rec, antes=a, despues=b) for i, (a, b) in cambios.items()
     )
     rec.leidos, rec.cambiados = len(datos), len(cambios)
+
+
+def copia(contenido):
+    """La fuente siempre publica la serie entera: alcanza con guardar su archivo."""
+    return contenido

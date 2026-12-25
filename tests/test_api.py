@@ -88,7 +88,7 @@ def test_csv(client, con_precios):
 
 @pytest.mark.parametrize(
     "ruta",
-    ["ciudades", "productos", "productos-mayoristas", "precios", "mayorista", "calidad", "recolecciones"],
+    ["ciudades", "productos", "mercado/productos", "precios", "mercado", "calidad", "recolecciones"],
 )
 def test_solo_se_puede_leer(client, con_precios, ruta):
     assert client.get(f"/api/v1/{ruta}/").status_code == 200

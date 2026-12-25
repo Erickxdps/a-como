@@ -1,15 +1,15 @@
 {
   "ciudades": [
-    {"slug": "la-paz", "nombre": "La Paz", "departamento": "La Paz", "lat": "-16.5", "lon": "-68.15", "pma": "La Paz City", "siip": "La Paz"},
-    {"slug": "el-alto", "nombre": "El Alto", "departamento": "La Paz", "lat": "-16.5047", "lon": "-68.1633", "pma": null, "siip": "El Alto"},
-    {"slug": "cochabamba", "nombre": "Cochabamba", "departamento": "Cochabamba", "pma": "Cochabamba City", "siip": "Cochabamba", "lat": "-17.39", "lon": "-66.16"},
-    {"slug": "santa-cruz", "nombre": "Santa Cruz", "departamento": "Santa Cruz", "pma": "Santa Cruz City", "siip": "Santa Cruz", "lat": "-17.81", "lon": "-63.16"},
-    {"slug": "oruro", "nombre": "Oruro", "departamento": "Oruro", "pma": "Oruro City", "siip": "Oruro", "lat": "-17.98", "lon": "-67.15"},
-    {"slug": "potosi", "nombre": "Potosí", "departamento": "Potosí", "pma": "Potosi", "siip": "Potosí", "lat": "-19.58", "lon": "-65.75"},
-    {"slug": "sucre", "nombre": "Sucre", "departamento": "Chuquisaca", "pma": "Sucre", "siip": "Chuquisaca", "lat": "-19.04", "lon": "-65.26"},
-    {"slug": "tarija", "nombre": "Tarija", "departamento": "Tarija", "pma": "Tarija City", "siip": "Tarija", "lat": "-21.52", "lon": "-64.75"},
-    {"slug": "trinidad", "nombre": "Trinidad", "departamento": "Beni", "pma": "Trinidad", "siip": "Beni", "lat": "-14.84", "lon": "-64.9"},
-    {"slug": "cobija", "nombre": "Cobija", "departamento": "Pando", "pma": "Cobija", "siip": "Pando", "lat": "-11.78", "lon": "-67.9"}
+    {"slug": "la-paz", "nombre": "La Paz", "departamento": "La Paz", "lat": "-16.5", "lon": "-68.15", "pma": "La Paz City", "siip": "La Paz", "oap": null},
+    {"slug": "el-alto", "nombre": "El Alto", "departamento": "La Paz", "lat": "-16.5047", "lon": "-68.1633", "pma": null, "siip": "El Alto", "oap": "LA PAZ"},
+    {"slug": "cochabamba", "nombre": "Cochabamba", "departamento": "Cochabamba", "pma": "Cochabamba City", "siip": "Cochabamba", "lat": "-17.39", "lon": "-66.16", "oap": "COCHABAMBA"},
+    {"slug": "santa-cruz", "nombre": "Santa Cruz", "departamento": "Santa Cruz", "pma": "Santa Cruz City", "siip": "Santa Cruz", "lat": "-17.81", "lon": "-63.16", "oap": "SANTA CRUZ"},
+    {"slug": "oruro", "nombre": "Oruro", "departamento": "Oruro", "pma": "Oruro City", "siip": "Oruro", "lat": "-17.98", "lon": "-67.15", "oap": null},
+    {"slug": "potosi", "nombre": "Potosí", "departamento": "Potosí", "pma": "Potosi", "siip": "Potosí", "lat": "-19.58", "lon": "-65.75", "oap": null},
+    {"slug": "sucre", "nombre": "Sucre", "departamento": "Chuquisaca", "pma": "Sucre", "siip": "Chuquisaca", "lat": "-19.04", "lon": "-65.26", "oap": null},
+    {"slug": "tarija", "nombre": "Tarija", "departamento": "Tarija", "pma": "Tarija City", "siip": "Tarija", "lat": "-21.52", "lon": "-64.75", "oap": null},
+    {"slug": "trinidad", "nombre": "Trinidad", "departamento": "Beni", "pma": "Trinidad", "siip": "Beni", "lat": "-14.84", "lon": "-64.9", "oap": null},
+    {"slug": "cobija", "nombre": "Cobija", "departamento": "Pando", "pma": "Cobija", "siip": "Pando", "lat": "-11.78", "lon": "-67.9", "oap": null}
   ],
   "pma": {
     "fuente": {"slug": "pma", "nombre": "Base de precios del Programa Mundial de Alimentos", "url": "https://data.humdata.org/dataset/wfp-food-prices-for-bolivia-plurinational-state-of", "licencia": "CC BY-IGO", "atribucion": "WFP Price Database, con datos del INE, del Observatorio Agroambiental y Productivo y de FAO GIEWS"},
@@ -36,18 +36,50 @@
   },
   "siip": {
     "fuente": {"slug": "siip", "nombre": "Sistema Integrado de Información Productiva (SIIP)", "url": "https://siip.produccion.gob.bo/repSIIP2/formSispamDiario.php", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
+    "tipo": "mayorista",
     "productos": [
-      {"codigo": 23, "grupo": 1, "titulo": "Pollo Entero eviscerado", "slug": "pollo", "nombre": "Pollo entero eviscerado", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "minorista": "pollo"},
-      {"codigo": 27, "grupo": 1, "titulo": "Carne de res En gancho", "slug": "carne-de-res-en-gancho", "nombre": "Carne de res en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "minorista": null},
-      {"codigo": 72, "grupo": 1, "titulo": "Carne de cerdo en gancho", "slug": "carne-de-cerdo-en-gancho", "nombre": "Carne de cerdo en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "minorista": null},
-      {"codigo": 5, "grupo": 2, "titulo": "Arroz de primera", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": null},
-      {"codigo": 7, "grupo": 2, "titulo": "Arroz de segunda", "slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": null},
-      {"codigo": 9, "grupo": 2, "titulo": "Azucar blanco nacional", "slug": "azucar", "nombre": "Azúcar blanca", "categoria": "Abarrotes", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": "azucar"},
-      {"codigo": 12, "grupo": 2, "titulo": "Harina blanca nacional", "slug": "harina", "nombre": "Harina de trigo", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "bolsa de 46 kg", "contenido": "46", "unidad_fuente": "46 Kg.", "minorista": "harina"},
-      {"codigo": 10, "grupo": 2, "titulo": "Fideo nacional", "slug": "fideo", "nombre": "Fideo nacional", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "minorista": "fideo"},
-      {"codigo": 46, "grupo": 2, "titulo": "Papa Huaycha MEDIANO", "slug": "papa-huaycha", "nombre": "Papa huaycha", "categoria": "Papa y granos", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "minorista": null},
-      {"codigo": 15, "grupo": 2, "titulo": "Maiz amarillo duro", "slug": "maiz", "nombre": "Maíz amarillo duro", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": "maiz"},
-      {"codigo": 19, "grupo": 2, "titulo": "Quinua", "slug": "quinua", "nombre": "Quinua", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "minorista": null}
+      {"codigo": 23, "grupo": 1, "titulo": "Pollo Entero eviscerado", "slug": "pollo", "nombre": "Pollo entero eviscerado", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "equivalente": "pollo"},
+      {"codigo": 27, "grupo": 1, "titulo": "Carne de res En gancho", "slug": "carne-de-res-en-gancho", "nombre": "Carne de res en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "equivalente": null},
+      {"codigo": 72, "grupo": 1, "titulo": "Carne de cerdo en gancho", "slug": "carne-de-cerdo-en-gancho", "nombre": "Carne de cerdo en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "equivalente": null},
+      {"codigo": 5, "grupo": 2, "titulo": "Arroz de primera", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null},
+      {"codigo": 7, "grupo": 2, "titulo": "Arroz de segunda", "slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null},
+      {"codigo": 9, "grupo": 2, "titulo": "Azucar blanco nacional", "slug": "azucar", "nombre": "Azúcar blanca", "categoria": "Abarrotes", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": "azucar"},
+      {"codigo": 12, "grupo": 2, "titulo": "Harina blanca nacional", "slug": "harina", "nombre": "Harina de trigo", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "bolsa de 46 kg", "contenido": "46", "unidad_fuente": "46 Kg.", "equivalente": "harina"},
+      {"codigo": 10, "grupo": 2, "titulo": "Fideo nacional", "slug": "fideo", "nombre": "Fideo nacional", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "equivalente": "fideo"},
+      {"codigo": 46, "grupo": 2, "titulo": "Papa Huaycha MEDIANO", "slug": "papa-huaycha", "nombre": "Papa huaycha", "categoria": "Papa y granos", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "equivalente": null},
+      {"codigo": 15, "grupo": 2, "titulo": "Maiz amarillo duro", "slug": "maiz", "nombre": "Maíz amarillo duro", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": "maiz"},
+      {"codigo": 19, "grupo": 2, "titulo": "Quinua", "slug": "quinua", "nombre": "Quinua", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null}
+    ]
+  },
+  "oap": {
+    "fuente": {"slug": "oap", "nombre": "Observatorio Agroambiental y Productivo (OAP)", "url": "https://oap.produccion.gob.bo/", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
+    "tipo": "minorista",
+    "productos": [
+      {"titulo": "Tomate Perita Híbrido (Mediano)", "unidad_fuente": "1 Lb.", "slug": "tomate", "nombre": "Tomate", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "libra", "contenido": "0.46", "equivalente": null},
+      {"titulo": "Cebolla Cabeza Roja (Mediana)", "unidad_fuente": "6 Lb.", "slug": "cebolla", "nombre": "Cebolla roja", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "6 libras", "contenido": "2.76", "equivalente": null},
+      {"titulo": "Papa Huaycha (Mediana)", "unidad_fuente": "1 @", "slug": "papa-huaycha", "nombre": "Papa huaycha", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "equivalente": null},
+      {"titulo": "Zanahoria", "unidad_fuente": "6 Lb.", "slug": "zanahoria", "nombre": "Zanahoria", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "6 libras", "contenido": "2.76", "equivalente": null},
+      {"titulo": "Arveja Verde (Mediana)", "unidad_fuente": "6 Lb.", "slug": "arveja", "nombre": "Arveja verde", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "6 libras", "contenido": "2.76", "equivalente": null},
+      {"titulo": "Haba Verde Grande", "unidad_fuente": "6 Lb.", "slug": "haba", "nombre": "Haba verde", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "6 libras", "contenido": "2.76", "equivalente": null},
+      {"titulo": "Banana Cavendish", "unidad_fuente": "25 Und.", "slug": "banana", "nombre": "Banana", "categoria": "Verduras y frutas", "unidad": "unidad", "venta": "25 unidades", "contenido": "25", "equivalente": null},
+      {"titulo": "Limón Tahití", "unidad_fuente": "25 Und.", "slug": "limon", "nombre": "Limón", "categoria": "Verduras y frutas", "unidad": "unidad", "venta": "25 unidades", "contenido": "25", "equivalente": null},
+      {"titulo": "Carne De Pollo Entero Eviscerado", "unidad_fuente": "1 Kg.", "slug": "pollo", "nombre": "Pollo entero", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": "pollo"},
+      {"titulo": "Huevo De Primera", "unidad_fuente": "30 Unid.", "slug": "huevo", "nombre": "Huevo", "categoria": "Carnes y huevos", "unidad": "unidad", "venta": "maple de 30", "contenido": "30", "equivalente": "huevo"},
+      {"titulo": "Carne De Res (Molida Corriente)", "unidad_fuente": "1 Kg.", "slug": "res-molida-corriente", "nombre": "Carne molida corriente", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Res (Molida Especial)", "unidad_fuente": "1 Kg.", "slug": "res-molida-especial", "nombre": "Carne molida especial", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Res (Corte Chuleta)", "unidad_fuente": "1 Kg.", "slug": "res-chuleta", "nombre": "Chuleta de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Res (Corte Pulpa Corriente)", "unidad_fuente": "1 Kg.", "slug": "res-pulpa", "nombre": "Pulpa corriente de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Res (Corte Cabeza De Lomo)", "unidad_fuente": "1 Kg.", "slug": "res-cabeza-de-lomo", "nombre": "Cabeza de lomo de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Cerdo (Corte Chuleta)", "unidad_fuente": "1 Kg.", "slug": "cerdo-chuleta", "nombre": "Chuleta de cerdo", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Cerdo (Corte Pierna)", "unidad_fuente": "1 Kg.", "slug": "cerdo-pierna", "nombre": "Pierna de cerdo", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Arroz De Primera", "unidad_fuente": "1 Kg.", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Abarrotes", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Aceite Vegetal Envasado", "unidad_fuente": "900 c.c.", "slug": "aceite", "nombre": "Aceite vegetal", "categoria": "Abarrotes", "unidad": "l", "venta": "botella de 900 cc", "contenido": "0.9", "equivalente": null}
+    ]
+  },
+  "bcb": {
+    "fuente": {"slug": "bcb", "nombre": "Banco Central de Bolivia", "url": "https://www.bcb.gob.bo/", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Índice de precios al consumidor del INE, publicado por el Banco Central; historial de FAOSTAT (CC BY 4.0)"},
+    "indicadores": [
+      {"slug": "ipc", "nombre": "índice de precios al consumidor del INE"}
     ]
   }
 }

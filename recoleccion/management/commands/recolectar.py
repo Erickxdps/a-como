@@ -1,35 +1,43 @@
-from pathlib import Path
-
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from precios.models import Recoleccion
-from recoleccion import pma, siip
+from recoleccion import bcb, oap, pma, siip
 from recoleccion.constancia import recolectar
 
-FUENTES = {"pma": pma, "siip": siip}
+# El orden importa: los productos de mercado apuntan a su equivalente del PMA.
+FUENTES = {"pma": pma, "siip": siip, "oap": oap, "bcb": bcb}
+CARPETA = settings.BASE_DIR / "datos" / "crudos"
 
 
 class Command(BaseCommand):
-    help = "Trae los precios de una fuente, los revisa y los guarda."
+    help = "Trae los precios de las fuentes, los revisa y los guarda. Si una falla, sigue con las demas."
 
     def add_arguments(self, parser):
-        parser.add_argument("fuente", choices=FUENTES)
-        parser.add_argument("--archivo", type=Path, help="Usar un archivo ya bajado en vez de internet.")
+        parser.add_argument("fuentes", nargs="*", metavar="fuente", help=f"{', '.join(FUENTES)}. Sin ninguna, todas.")
+        parser.add_argument("--guardado", action="store_true", help="Usar lo que ya esta en datos/crudos, sin internet.")
+        parser.add_argument("--copia", action="store_true", help="Dejar el historial completo en datos/crudos.")
         parser.add_argument("--forzar", action="store_true", help="Revisar de nuevo aunque no haya cambios.")
-        parser.add_argument("--copia", type=Path, help="Solo siip: escribir aqui todo el historial como CSV.")
 
-    def handle(self, *args, fuente, archivo, forzar, copia, **kwargs):
-        modulo = FUENTES[fuente]
-        rec = recolectar(fuente, archivo.read_bytes if archivo else modulo.traer, modulo.guardar, forzar=forzar)
-        if rec.estado == Recoleccion.Estado.FALLO:
-            raise CommandError(rec.mensaje)
-        self.stdout.write(
-            f"{fuente}, {rec.get_estado_display()}: {rec.leidos} leidos, {rec.nuevos} nuevos, "
-            f"{rec.cambiados} cambiados. {rec.mensaje}"
-        )
-        if copia:
-            if fuente != "siip":
-                raise CommandError("--copia es solo para siip")
-            filas = [(p, c, periodo, f.isoformat(), f"{v:.4f}") for (p, c, periodo, f), v in siip.guardado().items()]
-            copia.write_bytes(siip.escribir(filas))
-            self.stdout.write(f"Copia con {len(filas)} filas en {copia}")
+    def handle(self, *args, fuentes, guardado, copia, forzar, **kwargs):
+        if raras := set(fuentes) - set(FUENTES):
+            raise CommandError(f"No conozco {', '.join(sorted(raras))}. Las fuentes son: {', '.join(FUENTES)}")
+        fallaron = []
+        for slug in fuentes or FUENTES:
+            modulo, archivo, traido = FUENTES[slug], CARPETA / f"{slug}.csv", []
+
+            def traer(modulo=modulo, archivo=archivo, traido=traido):
+                traido.append(archivo.read_bytes() if guardado else modulo.traer())
+                return traido[0]
+
+            rec = recolectar(slug, traer, modulo.guardar, forzar=forzar)
+            self.stdout.write(
+                f"{slug}, {rec.get_estado_display()}: {rec.leidos} leidos, {rec.nuevos} nuevos, "
+                f"{rec.cambiados} cambiados. {rec.mensaje}"
+            )
+            if rec.estado == Recoleccion.Estado.FALLO:
+                fallaron.append(slug)
+            elif copia:
+                archivo.write_bytes(modulo.copia(traido[0]))
+        if fallaron:
+            raise CommandError(f"Fallaron: {', '.join(fallaron)}. Lo guardado antes sigue igual.")

@@ -4,9 +4,9 @@ from decimal import Decimal
 
 import pytest
 
-from calidad.mayorista import DIA_MEZCLADO, LEJOS_DE_TODO, SIN_COMPARACION, revisar_dias, revisar_meses
-from precios.models import PrecioMayorista
-from recoleccion import siip
+from calidad.diarios import DIA_MEZCLADO, LEJOS_DE_TODO, SIN_COMPARACION, revisar_dias, revisar_meses
+from precios.models import PrecioDeMercado
+from recoleccion import mercado, siip
 from recoleccion.catalogo import CATALOGO
 from recoleccion.constancia import ArchivoRaro
 from recoleccion.descarga import NoSePudoBajar
@@ -29,10 +29,10 @@ def pagina(titulo="Arroz de  segunda", datos=None, mes=12):
 
 def test_lee_meses_y_dias():
     assert siip.leer_pagina(pagina(), ARROZ) == [
-        ("arroz-de-segunda", "la-paz", "mes", "2019-01-01", "260.0000"),
-        ("arroz-de-segunda", "la-paz", "mes", "2026-11-01", "498.3330"),
-        ("arroz-de-segunda", "la-paz", "dia", "2026-12-17", "496.6700"),
-        ("arroz-de-segunda", "cobija", "dia", "2026-12-03", "412.0000"),
+        ("arroz-de-segunda", "la-paz", "mes", date(2019, 1, 1), Decimal("260")),
+        ("arroz-de-segunda", "la-paz", "mes", date(2026, 11, 1), Decimal("498.333")),
+        ("arroz-de-segunda", "la-paz", "dia", date(2026, 12, 17), Decimal("496.67")),
+        ("arroz-de-segunda", "cobija", "dia", date(2026, 12, 3), Decimal("412")),
     ]
 
 
@@ -66,7 +66,7 @@ def _paginas(fallan=()):
 
 def test_traer_espera_entre_paginas_y_aguanta_alguna_falla():
     pausas = []
-    datos = siip.leer(siip.traer(_paginas(fallan=["quinua", "maiz"]), pausas.append))
+    datos = mercado.leer(siip.traer(_paginas(fallan=["quinua", "maiz"]), pausas.append))
     assert len(datos) == 9 and pausas == [siip.PAUSA] * 10
 
 
@@ -81,14 +81,14 @@ def test_traer_se_rinde_si_fallan_varias():
 )
 def test_el_csv_se_revisa_fila_por_fila(fila):
     with pytest.raises(ArchivoRaro, match="Fila 2"):
-        siip.leer(f"producto,ciudad,periodo,fecha,precio\n{fila}\n".encode())
+        mercado.leer(f"producto,ciudad,periodo,fecha,precio\n{fila}\n".encode())
 
 
 # ---- guardar ----
 
 def test_guarda_por_kilo_y_por_unidad_de_venta(db):
     entra_siip(historia_mayorista("460", "arroz-de-segunda"))
-    p = PrecioMayorista.objects.first()
+    p = PrecioDeMercado.objects.first()
     assert (p.precio_venta, p.precio_base) == (Decimal(460), Decimal(10))
 
 
@@ -96,19 +96,19 @@ def test_los_dias_viejos_no_se_pierden_cuando_la_fuente_ya_no_los_muestra(con_ma
     enero = [("pollo", c, "dia", "2027-01-04", "23") for c in CIUDADES]
     rec = entra_siip(enero)
     assert (rec.estado, rec.nuevos) == ("bien", 5)
-    assert PrecioMayorista.objects.filter(periodo="dia", fecha__month=12).count() == 15
+    assert PrecioDeMercado.objects.filter(periodo="dia", fecha__month=12).count() == 15
 
 
 def test_si_la_fuente_corrige_un_dia_se_actualiza(con_mayorista):
     rec = entra_siip([("pollo", "la-paz", "dia", "2026-12-03", "22.5")])
     assert rec.cambiados == 1
-    assert PrecioMayorista.objects.get(ciudad__slug="la-paz", fecha="2026-12-03").precio_base == Decimal("22.5")
+    assert PrecioDeMercado.objects.get(ciudad__slug="la-paz", fecha="2026-12-03").precio_base == Decimal("22.5")
 
 
 def test_la_copia_devuelve_lo_mismo_que_entro(con_mayorista):
-    filas = [(p, c, per, f.isoformat(), f"{v:.4f}") for (p, c, per, f), v in siip.guardado().items()]
-    assert len(filas) == 70
-    assert siip.leer(siip.escribir(filas)) == siip.guardado()
+    guardado = mercado.guardado("siip")
+    assert len(guardado) == 70
+    assert mercado.leer(mercado.copia("siip")) == guardado
 
 
 # ---- reglas de calidad ----
@@ -140,7 +140,7 @@ def test_un_dia_con_muchos_datos_malos_se_aparta_entero():
 
 def test_los_dias_corridos_de_diciembre_de_2026(settings):
     """Caso real: del 7 al 10 la fuente publico la quinua a Bs 33 el quintal."""
-    datos = siip.leer((settings.BASE_DIR / "datos" / "crudos" / "siip.csv").read_bytes())
+    datos = mercado.leer((settings.BASE_DIR / "datos" / "crudos" / "siip.csv").read_bytes())
     meses = {(p, c, f): v for (p, c, per, f), v in datos.items() if per == "mes"}
     dias = {(p, c, f): v for (p, c, per, f), v in datos.items() if per == "dia" and f <= date(2026, 12, 18)}
     malos = revisar_meses(meses)
@@ -154,23 +154,23 @@ def test_los_dias_corridos_de_diciembre_de_2026(settings):
 # ---- API y pagina ----
 
 def test_api_mayorista(client, con_mayorista):
-    r = client.get("/api/v1/mayorista/?producto=pollo&ciudad=la-paz&periodo=dia").json()
+    r = client.get("/api/v1/mercado/?tipo=mayorista&producto=pollo&ciudad=la-paz&periodo=dia").json()
     assert [p["fecha"] for p in r["results"]] == ["2026-12-03", "2026-12-02", "2026-12-01"]
     assert (r["results"][0]["precio"], r["results"][0]["venta"]) == ("23.00", "kilo")
-    assert client.get("/api/v1/mayorista/?desde=ayer").status_code == 400
+    assert client.get("/api/v1/mercado/?desde=ayer").status_code == 400
 
 
 def test_api_mayorista_esconde_lo_apartado_salvo_que_se_pida(client, con_mayorista):
     entra_siip([("pollo", "la-paz", "dia", "2026-12-04", "2")])
-    assert client.get("/api/v1/mayorista/?desde=2026-12-04").json()["count"] == 0
-    malo = client.get("/api/v1/mayorista/?apartados=true").json()["results"][0]
+    assert client.get("/api/v1/mercado/?desde=2026-12-04").json()["count"] == 0
+    malo = client.get("/api/v1/mercado/?apartados=true").json()["results"][0]
     assert (malo["precio"], malo["precio_venta"], malo["motivo"]) == (None, "2.00", "lejos_de_su_historia")
 
 
 def test_instantanea_mayorista(client, con_mayorista):
     m = client.get("/api/v1/instantanea/").json()["mayorista"]
     assert m["ultimo_dia"] == "2026-12-03" and m["leidos"] == 70
-    assert m["productos"][0] | {"minorista": "pollo", "contenido": 1.0} == m["productos"][0]
+    assert m["productos"][0] | {"equivalente": "pollo", "contenido": 1.0} == m["productos"][0]
     serie = m["series"][0]
     assert serie["dias"] == [["2026-12-01", 22.0], ["2026-12-02", 22.0], ["2026-12-03", 23.0]]
     assert len(serie["meses"]) == 11, "con tres dias no alcanza para un promedio de diciembre"
@@ -180,8 +180,9 @@ def test_el_promedio_se_calcula_aqui_cuando_hay_dias_buenos_de_sobra(client, con
     mas = [("pollo", c, "dia", f"2026-12-{d:02}", "24") for c in CIUDADES for d in range(4, 9)]
     entra_siip(mas + [("pollo", c, "mes", "2026-12-01", "30") for c in CIUDADES])
     serie = client.get("/api/v1/instantanea/").json()["mayorista"]["series"][0]
-    assert serie["meses"][-1] == 23.38, "promedio de los 8 dias, no el 30 de la fuente"
+    assert serie["meses"][-1] == 23.375, "promedio de los 8 dias, no el 30 de la fuente"
 
 
 def test_sin_mayorista_la_pagina_igual_funciona(client, con_precios):
-    assert client.get("/api/v1/instantanea/").json()["mayorista"] is None
+    datos = client.get("/api/v1/instantanea/").json()
+    assert datos["mayorista"] is None and datos["minorista_diario"] is None and datos["indicadores"] == {"ipc": None}

@@ -1,7 +1,7 @@
-# Cada dia busca datos nuevos, arma el sitio y lo publica en GitHub Pages.
+# Cada dia busca datos nuevos, guarda el historial en el repositorio y publica el sitio en GitHub Pages.
 name: Publicar
 on:
-  schedule: [{ cron: "15 11 * * *" }] # 07:15 en Bolivia
+  schedule: [{ cron: "15 11 * * *" }] # 07:15 en Bolivia; el OAP actualiza antes de las 06:00
   workflow_dispatch:
   push:
     branches: [main]
@@ -13,6 +13,7 @@ jobs:
   armar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions: { contents: write } # para guardar los precios del dia
     services:
       bd:
         image: postgres:16-alpine
@@ -32,12 +33,21 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python manage.py migrate
       - name: Datos guardados en el repositorio
-        run: python manage.py recolectar --archivo "$(ls datos/crudos/wfp_bolivia_*.csv | tail -1)"
+        run: python manage.py recolectar --guardado
       - name: Datos nuevos de internet
-        run: python manage.py recolectar || echo "::warning::La fuente no respondio; se publica con los ultimos datos guardados."
+        run: python manage.py recolectar --copia || echo "::warning::Alguna fuente no respondio; se publica con lo ultimo guardado."
       - run: python manage.py exportar_sitio sitio
       - uses: actions/upload-pages-artifact@v5
         with: { path: sitio }
+      # Las fuentes diarias solo muestran los ultimos dias: lo que no se guarda aqui se pierde.
+      - name: Guardar el historial
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/crudos
+          git diff --cached --quiet && exit 0
+          git commit -m "Datos del $(TZ=America/La_Paz date +%F)"
+          git push || echo "::warning::No se pudo guardar el historial de hoy."
 
   publicar:
     needs: armar

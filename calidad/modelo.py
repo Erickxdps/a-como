@@ -12,6 +12,11 @@ CONTENIDO = {
     "quintal": Decimal("46"),
     "l": Decimal("1"),
     "unidad": Decimal("1"),
+    # Cantidades que declaran el INE y la FAO, y que la base del PMA no avisa.
+    "3 libras": Decimal("1.38"),
+    "media cuartilla": Decimal("1.4375"),
+    "400 g": Decimal("0.4"),
+    "2 litros": Decimal("2"),
 }
 
 # Cómo escribe la fuente cada unidad.

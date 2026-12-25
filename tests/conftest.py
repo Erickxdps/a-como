@@ -1,11 +1,7 @@
-import os
-
-os.environ.setdefault("ACOMO_DEBUG", "1")
-
 import pytest
 from django.core.cache import cache
 
-from recoleccion import pma, siip
+from recoleccion import mercado, oap, pma, siip
 from recoleccion.constancia import recolectar
 
 CABECERA = (
@@ -29,7 +25,11 @@ def entra_pma(*filas, **opciones):
 
 
 def entra_siip(filas, **opciones):
-    return recolectar("siip", lambda: siip.escribir(filas), siip.guardar, **opciones)
+    return recolectar("siip", lambda: mercado.escribir(filas), siip.guardar, **opciones)
+
+
+def entra_oap(filas, **opciones):
+    return recolectar("oap", lambda: mercado.escribir(filas), oap.guardar, **opciones)
 
 
 def meses(anio, n=12):

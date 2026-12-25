@@ -4,7 +4,7 @@ Son cuatro reglas, siempre en este orden. Lo que aparta una ya no lo mira la sig
 
 1. Mes repetido: casi todos los precios del mes son idénticos a los del mes anterior.
 2. Copia: dos ciudades traen el mismo número, con centavos y todo, en 20 meses o más.
-3. Decisiones de una persona: unidad real o motivo para apartar (datos/reglas_unidad.json).
+3. Decisiones escritas caso por caso: unidad real o motivo para apartar (datos/reglas_unidad.json).
 4. Salto suelto: el precio se dispara, vuelve a su nivel y ninguna otra ciudad se movió.
 """
 

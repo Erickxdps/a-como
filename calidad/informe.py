@@ -10,7 +10,7 @@ from calidad.modelo import Dato
 from calidad.revision import revisar
 
 CSV_FUENTE = (Path(__file__).resolve().parent.parent
-              / "datos" / "crudos" / "wfp_bolivia_2026-11-15.csv")
+              / "datos" / "crudos" / "pma.csv")
 
 
 def leer_csv(archivo: Path = CSV_FUENTE) -> list[Dato]:

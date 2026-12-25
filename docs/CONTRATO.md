@@ -54,7 +54,7 @@ class Veredicto:
     serie: str
     mes: str
     estado: str                 # "ok", "convertida" o "apartada"
-    unidad_real: str            # "kg", "libra", "cuartilla", "arroba", "quintal", "l", "unidad"
+    unidad_real: str            # "kg", "libra", "cuartilla", "arroba", "quintal", "l", "unidad", "3 libras", "400 g"...
     precio_base: Decimal | None # bolivianos por kg, l o unidad; None si se aparto
     motivo: str                 # codigo corto: "", "etiqueta_equivocada", "copia_de_otra_serie", "salto_sin_explicacion"...
     detalle: str                # una frase para una persona
@@ -65,8 +65,8 @@ def revisar(datos: Iterable[Dato]) -> list[Veredicto]: ...
 
 `estado` es "ok" cuando la etiqueta de la fuente era correcta (aunque haya que pasar de libra a
 kilo) y "convertida" cuando la etiqueta estaba mal y se uso otra unidad. `revisar` es determinista:
-con los mismos datos da siempre lo mismo. Las decisiones de una persona sobre unidades van en
-`datos/reglas_unidad.json` con su evidencia, no escondidas en el codigo.
+con los mismos datos da siempre lo mismo. Las decisiones sobre unidades van en
+`datos/reglas_unidad.json` con su evidencia, no escondidas en el código.
 
 ## `instantanea.json`
 
@@ -82,9 +82,11 @@ la lleva como archivo. La direccion esta en `<body data-instantanea="...">`.
   "ciudades": [{"slug": "la-paz", "nombre": "La Paz", "departamento": "La Paz", "lat": -16.5, "lon": -68.15}],
   "productos": [{"slug": "pollo", "nombre": "Pollo entero", "categoria": "Carnes y huevos", "unidad": "kg", "nota": ""}],
   "series": [{"producto": "pollo", "ciudad": "la-paz", "desde": "2009-01", "precios": [12.9, null, 13.1], "apartados": 3, "convertidos": 0}],
-  "indicadores": {"ipc": null, "dolar": null},
+  "minorista_diario": {}, "mayorista": {},
+  "indicadores": {"ipc": null},
   "calidad": {
-    "leidos": 0, "publicados": 0, "convertidos": 0, "apartados": 0,
+    "leidos": 0, "publicados": 0, "convertidos": 0, "apartados": 0, "sin_usar": 0,
+    "comprobacion": {"comparados": 12393, "mal_en_la_fuente": 1820, "publicados": 11805, "bien_publicados": 11805},
     "casos": [{"titulo": "...", "detalle": "...", "producto": "Fideo corto", "ciudad": "La Paz", "datos": 57,
                "ejemplo": {"meses": ["2018-08", "2018-09"], "fuente": [3.95, 15.8], "otra": [15.59, 15.8],
                            "etiqueta_fuente": "Fideo en La Paz", "etiqueta_otra": "Pollo en Sucre"}}]
@@ -95,29 +97,38 @@ la lleva como archivo. La direccion esta en `<body data-instantanea="...">`.
 - `calidad.sin_usar` cuenta los datos que se guardan pero no se publican: mayoristas de esa fuente y
   productos repetidos con otra etiqueta. `leidos` = `publicados` + `apartados` + `sin_usar`.
 - `precios` va mes a mes desde `desde`, sin saltarse ninguno; `null` es «no hay dato o se aparto».
-- `indicadores.ipc` y `indicadores.dolar` pueden ser `null`: la pagina tiene que verse bien sin ellos.
-  Cuando existen tienen la forma `{"desde": "2009-01", "valores": [...], "nombre": "...", "fuente": "slug"}`.
+- `convertidos` está dentro de `publicados`.
+- `calidad.comprobacion` compara la unidad de cada precio con la que declaran el INE y la FAO, en los
+  meses en que el número es idéntico y se sabe que es el mismo dato.
+- `indicadores.ipc` es el índice de precios al consumidor, no una variación. Puede ser `null`. Tiene la
+  forma `{"desde": "2008-01", "valores": [...], "nombre": "...", "fuente": "slug"}`. Un precio de un mes
+  viejo en bolivianos de hoy es `precio * ipc[ultimo_mes] / ipc[mes]`.
 - Puede faltar una combinacion de producto y ciudad: la pagina lo dice, no la inventa.
 
-### `mayorista`: precios diarios al por mayor
+### `minorista_diario` y `mayorista`: precios por día
 
-Vienen del SIIP (Ministerio de Producción). Son otro precio, no el que paga quien compra por kilo:
-nunca se mezclan en la misma línea que los minoristas sin decirlo. Puede ser `null`.
+Las dos tienen la misma forma y las dos pueden ser `null`.
+
+- `minorista_diario` viene del OAP: lo que paga quien compra en el mercado, 19 productos en El Alto,
+  Cochabamba y Santa Cruz. **No hay La Paz**: la propia fuente aclara que lo que rotula «La Paz» se mide
+  en El Alto. Es otra medición que la mensual del PMA; se pueden mostrar juntas, pero diciendo cuál es
+  cuál, y nunca en la misma línea.
+- `mayorista` viene del SIIP: lo que paga quien compra por quintal o en gancho para revender, 11
+  productos en 10 ciudades. No se compara directamente con los minoristas.
 
 ```json
-"mayorista": {
-  "fuente": "siip",
-  "ultimo_dia": "2026-12-18",
-  "leidos": 8979, "apartados": 300,
-  "productos": [{"slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg",
-                 "venta": "quintal de 46 kg", "contenido": 46, "minorista": null, "ultimo_dia": "2026-12-18"}],
-  "series": [{"producto": "arroz-de-segunda", "ciudad": "la-paz", "desde": "2019-01", "meses": [5.65, null, 5.7],
-              "dias": [["2026-12-17", 10.8], ["2026-12-18", 10.8]], "apartados": 1}]
+"minorista_diario": {
+  "fuente": "oap", "ultimo_dia": "2026-12-24", "leidos": 342, "apartados": 0,
+  "productos": [{"slug": "tomate", "nombre": "Tomate", "categoria": "Verduras y frutas", "unidad": "kg",
+                 "venta": "libra", "contenido": 0.46, "equivalente": null, "ultimo_dia": "2026-12-24"}],
+  "series": [{"producto": "tomate", "ciudad": "el-alto", "desde": null, "meses": [],
+              "dias": [["2026-12-23", 6.8913], ["2026-12-24", 6.8913]], "apartados": 0}]
 }
 ```
 
-- `meses` (promedio del mes) y `dias` (días con dato de los últimos 31) están en Bs por unidad base.
-  El precio de la unidad de venta es ese valor por `contenido`.
-- `minorista` es el slug del producto equivalente en `productos`, o `null` si no son lo mismo.
+- `dias` (los de los últimos 31) y `meses` (promedio de cada mes) están en Bs por unidad base, con cuatro
+  decimales. El precio de venta es ese valor por `contenido`, redondeado a centavos: 6.8913 × 0,46 = 3,17.
+- `equivalente` es el slug del mismo producto en `productos` (la serie mensual), o `null`.
+- `minorista_diario.series[].meses` empieza vacío: la fuente no trae promedios. Aparecerán solos cuando
+  se junten 8 días buenos en un mes.
 - `ultimo_dia` del producto puede ser viejo: hay productos que la fuente dejó de actualizar. Se dice.
-- El Alto está en `ciudades` y solo tiene precios mayoristas.
