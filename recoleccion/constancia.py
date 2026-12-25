@@ -3,6 +3,7 @@
 import hashlib
 import logging
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -11,10 +12,20 @@ from precios.models import Recoleccion
 from .catalogo import fuente
 
 log = logging.getLogger("acomo")
+REGLAS = [settings.BASE_DIR / "datos" / n for n in ("catalogo.json", "decisiones.json", "fuente_original.csv")]
+REGLAS += sorted((settings.BASE_DIR / "calidad").glob("*.py"))
 
 
 class ArchivoRaro(Exception):
     """Los datos no tienen la forma esperada: mejor no tocar lo que ya esta guardado."""
+
+
+def huella(contenido):
+    """Cambia si cambia lo que trajo la fuente, una decision o una regla: en los tres casos hay que revisar todo."""
+    suma = hashlib.sha256(contenido)
+    for archivo in REGLAS:
+        suma.update(archivo.read_bytes())
+    return suma.hexdigest()
 
 
 def recolectar(slug, traer, guardar, forzar=False):
@@ -23,7 +34,7 @@ def recolectar(slug, traer, guardar, forzar=False):
     rec = Recoleccion.objects.create(fuente=f)
     try:
         contenido = traer()
-        rec.huella = hashlib.sha256(contenido).hexdigest()
+        rec.huella = huella(contenido)
         ultima = f.recolecciones.filter(estado=Recoleccion.Estado.BIEN).first()
         if ultima and ultima.huella == rec.huella and not forzar:
             rec.estado, rec.mensaje = Recoleccion.Estado.SIN_CAMBIOS, "La fuente no publico nada nuevo."

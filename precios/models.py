@@ -1,4 +1,4 @@
-"""Que se guarda. El valor de la fuente nunca se pisa: al lado va lo que se publica y por que."""
+"""Que se guarda: al lado del numero de la fuente va el que se publica, y por que."""
 
 from django.db import models
 from django.db.models import Q
@@ -89,7 +89,7 @@ class Recoleccion(models.Model):
     estado = models.CharField(max_length=12, choices=Estado, default=Estado.EN_CURSO)
     inicio = models.DateTimeField(auto_now_add=True)
     fin = models.DateTimeField(null=True, blank=True)
-    huella = models.CharField(max_length=64, blank=True, help_text="SHA-256 del archivo leido.")
+    huella = models.CharField(max_length=64, blank=True, help_text="SHA-256 de lo que trajo la fuente y de las reglas.")
     leidos = models.PositiveIntegerField(default=0)
     nuevos = models.PositiveIntegerField(default=0)
     cambiados = models.PositiveIntegerField(default=0)
@@ -117,6 +117,10 @@ class Precio(models.Model):
     )
     estado = models.CharField(max_length=10, choices=Estado, default=Estado.OK)
     unidad_real = models.CharField(max_length=20, blank=True)
+    producto_real = models.ForeignKey(
+        Producto, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+        help_text="Solo si la fuente lo llama con el nombre de otro producto.",
+    )
     motivo = models.CharField(max_length=40, blank=True)
     detalle = models.CharField(max_length=400, blank=True)
     gemela = models.ForeignKey(Serie, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")

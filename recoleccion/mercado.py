@@ -9,6 +9,8 @@ import io
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+from django.utils import timezone
+
 from precios.models import PrecioDeMercado, Producto, ProductoDeMercado
 
 from .catalogo import CATALOGO, ciudades
@@ -84,6 +86,10 @@ def guardar(rec, contenido, revisar):
     llegaron, productos, lugares = leer(contenido), _productos(rec.fuente.slug), ciudades()
     if raros := sorted(c[:2] for c in llegaron if c[0] not in productos or c[1] not in lugares):
         raise ArchivoRaro(f"Producto o ciudad que no esta en el catalogo: {raros[0]}")
+    if (ultima := max(c[3] for c in llegaron)) > timezone.localdate():
+        raise ArchivoRaro(f"Trae una fecha que todavia no llego: {ultima}")
+    if faltan := productos.keys() - {c[0] for c in llegaron}:
+        rec.mensaje = f"Esta vez no llego: {', '.join(sorted(faltan))}."
     antes = guardado(rec.fuente.slug)
     rec.leidos = len(llegaron)
     rec.nuevos = len(llegaron.keys() - antes.keys())

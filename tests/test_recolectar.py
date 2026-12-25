@@ -7,7 +7,7 @@ from precios.models import Fuente, Recoleccion
 from recoleccion.descarga import NoSePudoBajar
 from recoleccion.management.commands import recolectar as orden
 
-from .conftest import CIUDADES, archivo, fila, historia_mayorista, meses
+from .conftest import CIUDADES, archivo, entra_siip, fila, historia_mayorista, meses
 
 pytestmark = pytest.mark.django_db
 
@@ -41,6 +41,16 @@ def test_lo_copiado_vuelve_a_entrar_sin_cambios(fuentes):
     call_command("recolectar", "pma", "siip", "bcb", "--guardado", "--forzar")
     ultimas = Recoleccion.objects.order_by("-id")[:3]
     assert [(r.estado, r.nuevos, r.cambiados) for r in ultimas] == [("bien", 0, 0)] * 3
+
+
+def test_lo_guardado_no_pisa_una_base_que_ya_tiene_datos(fuentes, capsys):
+    """El archivo del repositorio puede ser mas viejo que la base."""
+    call_command("recolectar", "siip", "--copia")
+    viejo = (fuentes / "siip.csv").read_bytes()
+    entra_siip([("pollo", "la-paz", "mes", "2026-05-01", "21")])
+    call_command("recolectar", "siip", "--guardado")
+    assert "ya tiene datos" in capsys.readouterr().out
+    assert orden.siip.mercado.copia("siip") != viejo, "la correccion de mayo sigue ahi"
 
 
 def test_una_fuente_que_no_existe_no_deja_rastro(fuentes):

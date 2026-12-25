@@ -44,6 +44,8 @@ def test_lee_meses_y_dias():
         (pagina(datos={"La Paz": {"Kg.": {"mes-2019-1": 5}}}), "la unidad ahora es"),
         (pagina(datos={"Lima": {"qq.": {"mes-2019-1": 5}}}), "Ciudad"),
         (pagina(datos={}), "no trae precios"),
+        (pagina(datos=[]), "no trae precios"),
+        (pagina(datos={"La Paz": {"qq.": {"dia-2026-31": 5, "dia-2027-2": 5}}}), "dos anios"),
         (pagina().replace("pivotData", "otraCosa"), "ya no trae pivotData"),
     ],
 )
@@ -105,6 +107,17 @@ def test_si_la_fuente_corrige_un_dia_se_actualiza(con_mayorista):
     assert PrecioDeMercado.objects.get(ciudad__slug="la-paz", fecha="2026-12-03").precio_base == Decimal("22.5")
 
 
+def test_queda_anotado_que_productos_no_llegaron(con_mayorista):
+    rec = entra_siip([("pollo", "la-paz", "dia", "2026-12-04", "22.5")])
+    assert rec.estado == "bien" and rec.mensaje.startswith("Esta vez no llego: ")
+    assert "quinua" in rec.mensaje and "pollo" not in rec.mensaje
+
+
+def test_un_dia_que_todavia_no_llego_se_rechaza(con_mayorista):
+    rec = entra_siip([("pollo", "la-paz", "dia", "2027-01-16", "22.5")])
+    assert rec.estado == "fallo" and "2027-01-16" in rec.mensaje
+
+
 def test_la_copia_devuelve_lo_mismo_que_entro(con_mayorista):
     guardado = mercado.guardado("siip")
     assert len(guardado) == 70
@@ -128,6 +141,20 @@ def test_un_alza_que_pasa_en_todas_las_ciudades_no_se_toca():
 
 def test_sin_nada_contra_que_comparar_no_se_publica():
     assert list(revisar_meses({("pollo", "la-paz", date(2026, 6, 1)): Decimal(20)}).values()) == [SIN_COMPARACION]
+
+
+def test_un_dia_no_se_compara_con_el_promedio_de_su_propio_mes():
+    """Ese promedio ya trae mezclados los dias malos."""
+    meses_ = {("pollo", "la-paz", date(2026, 11, 1)): Decimal(20), ("pollo", "la-paz", date(2026, 12, 1)): Decimal(90)}
+    assert revisar_dias({("pollo", "la-paz", date(2026, 12, 2)): Decimal(21)}, meses_) == {}
+
+
+def test_un_dia_no_se_compara_con_un_promedio_que_ya_se_aparto():
+    meses_ = _meses() | {("pollo", "la-paz", date(2026, m, 1)): Decimal(90) for m in (10, 11)}
+    dia = {("pollo", "la-paz", date(2026, 12, 1)): Decimal(21)}
+    malos, apartados = siip.revisar(meses_, dia)
+    assert ("pollo", "la-paz", date(2026, 11, 1)) in malos
+    assert apartados == {}
 
 
 def test_un_dia_con_muchos_datos_malos_se_aparta_entero():
@@ -181,6 +208,27 @@ def test_el_promedio_se_calcula_aqui_cuando_hay_dias_buenos_de_sobra(client, con
     entra_siip(mas + [("pollo", c, "mes", "2026-12-01", "30") for c in CIUDADES])
     serie = client.get("/api/v1/instantanea/").json()["mayorista"]["series"][0]
     assert serie["meses"][-1] == 23.375, "promedio de los 8 dias, no el 30 de la fuente"
+
+
+def test_un_mes_con_dias_malos_queda_sin_el_promedio_de_la_fuente(client, con_mayorista):
+    """Ese promedio ya trae sumado el dia malo. No se publica en la pagina ni en la API."""
+    promedio = [("pollo", c, "mes", "2026-12-01", "21") for c in CIUDADES]
+    entra_siip(promedio)
+    assert client.get("/api/v1/instantanea/").json()["mayorista"]["series"][0]["meses"][-1] == 21
+    entra_siip(promedio + [("pollo", "la-paz", "dia", "2026-12-04", "2")])
+    paz, otra = client.get("/api/v1/instantanea/").json()["mayorista"]["series"][:2]
+    assert paz["ciudad"] == "la-paz" and len(paz["meses"]) == 11 and paz["apartados"] == 2
+    assert len(otra["meses"]) == 12, "en las demas ciudades no hubo dias malos"
+    diciembre = "/api/v1/mercado/?periodo=mes&desde=2026-12-01"
+    assert "la-paz" not in {p["ciudad"] for p in client.get(diciembre).json()["results"]}
+    motivos = {p["ciudad"]: p["motivo"] for p in client.get(diciembre + "&apartados=true").json()["results"]}
+    assert motivos == {"la-paz": "promedio_con_dias_malos"}
+
+
+def test_la_pagina_recibe_solo_los_ultimos_31_dias(client, con_mayorista):
+    entra_siip([("pollo", c, "dia", f, "23") for c in CIUDADES for f in ("2026-12-31", "2027-01-01", "2027-01-02")])
+    dias = [d for d, _ in client.get("/api/v1/instantanea/").json()["mayorista"]["series"][0]["dias"]]
+    assert dias == ["2026-12-03", "2026-12-31", "2027-01-01", "2027-01-02"], "quedan fuera el 1 y el 2 de diciembre"
 
 
 def test_sin_mayorista_la_pagina_igual_funciona(client, con_precios):

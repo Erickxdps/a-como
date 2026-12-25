@@ -12,22 +12,25 @@
     {"slug": "cobija", "nombre": "Cobija", "departamento": "Pando", "pma": "Cobija", "siip": "Pando", "lat": "-11.78", "lon": "-67.9", "oap": null}
   ],
   "pma": {
+    "sin_publicar": ["Maize (yellow)", "Potatoes (black)", "Rice (white)"],
     "fuente": {"slug": "pma", "nombre": "Base de precios del Programa Mundial de Alimentos", "url": "https://data.humdata.org/dataset/wfp-food-prices-for-bolivia-plurinational-state-of", "licencia": "CC BY-IGO", "atribucion": "WFP Price Database, con datos del INE, del Observatorio Agroambiental y Productivo y de FAO GIEWS"},
     "productos": [
       {"slug": "pollo", "nombre": "Pollo entero", "categoria": "Carnes y huevos", "unidad": "kg", "fuente": ["Meat (chicken, whole)"]},
-      {"slug": "carne-de-res", "nombre": "Carne de res con hueso", "categoria": "Carnes y huevos", "unidad": "kg", "fuente": ["Meat (beef, chops with bones)"]},
+      {"slug": "carne-de-res", "nombre": "Carne de res con hueso", "categoria": "Carnes y huevos", "unidad": "kg", "nota": "El corte cambia según la ciudad: cadera en Cochabamba, carne blanda en Sucre. Desde junio de 2021 la fuente ya no sigue carne con hueso en Cobija, Oruro, Potosí, Tarija ni Trinidad: ahí mira la pulpa corriente.", "fuente": ["Meat (beef, chops with bones)"]},
+      {"slug": "carne-de-res-pulpa", "nombre": "Pulpa corriente de res", "categoria": "Carnes y huevos", "unidad": "kg", "fuente": []},
       {"slug": "huevo", "nombre": "Huevo", "categoria": "Carnes y huevos", "unidad": "unidad", "fuente": ["Eggs"]},
       {"slug": "leche", "nombre": "Leche fresca", "categoria": "Lácteos", "unidad": "l", "nota": "Leche sin pasteurizar.", "fuente": ["Milk (non-pasteurized)"]},
       {"slug": "pan", "nombre": "Pan", "categoria": "Harinas, pan y fideo", "unidad": "unidad", "nota": "La fuente no indica el peso del pan.", "fuente": ["Bread (wheat)"]},
       {"slug": "harina", "nombre": "Harina de trigo", "categoria": "Harinas, pan y fideo", "unidad": "kg", "fuente": ["Wheat flour"]},
       {"slug": "fideo", "nombre": "Fideo corto", "categoria": "Harinas, pan y fideo", "unidad": "kg", "fuente": ["Noodles (short)"]},
       {"slug": "azucar", "nombre": "Azúcar", "categoria": "Abarrotes", "unidad": "kg", "fuente": ["Sugar"]},
+      {"slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (carolina, 1st)"]},
+      {"slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (carolina 2da)"]},
       {"slug": "papa-imilla", "nombre": "Papa imilla", "categoria": "Papa y granos", "unidad": "kg", "fuente": ["Potatoes (Irish, imilla)"]},
       {"slug": "papa-holandesa", "nombre": "Papa holandesa", "categoria": "Papa y granos", "unidad": "kg", "fuente": ["Potatoes (Dutch)"]},
-      {"slug": "maiz", "nombre": "Maíz amarillo", "categoria": "Papa y granos", "unidad": "kg", "fuente": ["Maize (yellow)"]},
+      {"slug": "papa-imilla-negra", "nombre": "Papa imilla negra", "categoria": "Papa y granos", "unidad": "kg", "nota": "La fuente solo la sigue en Potosí, con el nombre de papa imilla.", "fuente": []},
+      {"slug": "mote", "nombre": "Mote (maíz cocido)", "categoria": "Papa y granos", "unidad": "kg", "nota": "La base lo llama maíz amarillo, pero es el precio que el INE publica como mote.", "fuente": []},
       {"slug": "arroz-grano-de-oro", "nombre": "Arroz grano de oro", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (Grano de Oro)"]},
-      {"slug": "arroz-carolina-primera", "nombre": "Arroz carolina de primera", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (carolina, 1st)"]},
-      {"slug": "arroz-carolina-segunda", "nombre": "Arroz carolina de segunda", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (carolina 2da)"]},
       {"slug": "arroz-estaquilla", "nombre": "Arroz estaquilla", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (estaquilla)"]},
       {"slug": "arroz-grano-largo", "nombre": "Arroz grano largo", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (long grain)"]},
       {"slug": "arroz-grano-mediano", "nombre": "Arroz grano mediano", "categoria": "Arroz", "unidad": "kg", "fuente": ["Rice (medium grain)"]},
@@ -35,24 +38,24 @@
     ]
   },
   "siip": {
-    "fuente": {"slug": "siip", "nombre": "Sistema Integrado de Información Productiva (SIIP)", "url": "https://siip.produccion.gob.bo/repSIIP2/formSispamDiario.php", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
+    "fuente": {"slug": "siip", "nombre": "Sistema Integrado de Información Productiva (SIIP)", "url": "https://siip.produccion.gob.bo/repSIIP2/formSispamDiario.php", "licencia": "Publicación oficial; su sitio dice «Todos los derechos reservados»", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
     "tipo": "mayorista",
     "productos": [
       {"codigo": 23, "grupo": 1, "titulo": "Pollo Entero eviscerado", "slug": "pollo", "nombre": "Pollo entero eviscerado", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "equivalente": "pollo"},
       {"codigo": 27, "grupo": 1, "titulo": "Carne de res En gancho", "slug": "carne-de-res-en-gancho", "nombre": "Carne de res en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "equivalente": null},
       {"codigo": 72, "grupo": 1, "titulo": "Carne de cerdo en gancho", "slug": "carne-de-cerdo-en-gancho", "nombre": "Carne de cerdo en gancho", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "unidad_fuente": "Kg.", "equivalente": null},
-      {"codigo": 5, "grupo": 2, "titulo": "Arroz de primera", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null},
-      {"codigo": 7, "grupo": 2, "titulo": "Arroz de segunda", "slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null},
+      {"codigo": 5, "grupo": 2, "titulo": "Arroz de primera", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": "arroz-de-primera"},
+      {"codigo": 7, "grupo": 2, "titulo": "Arroz de segunda", "slug": "arroz-de-segunda", "nombre": "Arroz de segunda", "categoria": "Arroz", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": "arroz-de-segunda"},
       {"codigo": 9, "grupo": 2, "titulo": "Azucar blanco nacional", "slug": "azucar", "nombre": "Azúcar blanca", "categoria": "Abarrotes", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": "azucar"},
       {"codigo": 12, "grupo": 2, "titulo": "Harina blanca nacional", "slug": "harina", "nombre": "Harina de trigo", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "bolsa de 46 kg", "contenido": "46", "unidad_fuente": "46 Kg.", "equivalente": "harina"},
       {"codigo": 10, "grupo": 2, "titulo": "Fideo nacional", "slug": "fideo", "nombre": "Fideo nacional", "categoria": "Harinas, pan y fideo", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "equivalente": "fideo"},
       {"codigo": 46, "grupo": 2, "titulo": "Papa Huaycha MEDIANO", "slug": "papa-huaycha", "nombre": "Papa huaycha", "categoria": "Papa y granos", "unidad": "kg", "venta": "arroba de 11,5 kg", "contenido": "11.5", "unidad_fuente": "@", "equivalente": null},
-      {"codigo": 15, "grupo": 2, "titulo": "Maiz amarillo duro", "slug": "maiz", "nombre": "Maíz amarillo duro", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": "maiz"},
+      {"codigo": 15, "grupo": 2, "titulo": "Maiz amarillo duro", "slug": "maiz", "nombre": "Maíz amarillo duro", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null},
       {"codigo": 19, "grupo": 2, "titulo": "Quinua", "slug": "quinua", "nombre": "Quinua", "categoria": "Papa y granos", "unidad": "kg", "venta": "quintal de 46 kg", "contenido": "46", "unidad_fuente": "qq.", "equivalente": null}
     ]
   },
   "oap": {
-    "fuente": {"slug": "oap", "nombre": "Observatorio Agroambiental y Productivo (OAP)", "url": "https://oap.produccion.gob.bo/", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
+    "fuente": {"slug": "oap", "nombre": "Observatorio Agroambiental y Productivo (OAP)", "url": "https://oap.produccion.gob.bo/", "licencia": "Publicación oficial; su sitio dice «Todos los derechos reservados»", "atribucion": "Ministerio de Producción, Observatorio Agroambiental y Productivo"},
     "tipo": "minorista",
     "productos": [
       {"titulo": "Tomate Perita Híbrido (Mediano)", "unidad_fuente": "1 Lb.", "slug": "tomate", "nombre": "Tomate", "categoria": "Verduras y frutas", "unidad": "kg", "venta": "libra", "contenido": "0.46", "equivalente": null},
@@ -68,16 +71,16 @@
       {"titulo": "Carne De Res (Molida Corriente)", "unidad_fuente": "1 Kg.", "slug": "res-molida-corriente", "nombre": "Carne molida corriente", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
       {"titulo": "Carne De Res (Molida Especial)", "unidad_fuente": "1 Kg.", "slug": "res-molida-especial", "nombre": "Carne molida especial", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
       {"titulo": "Carne De Res (Corte Chuleta)", "unidad_fuente": "1 Kg.", "slug": "res-chuleta", "nombre": "Chuleta de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
-      {"titulo": "Carne De Res (Corte Pulpa Corriente)", "unidad_fuente": "1 Kg.", "slug": "res-pulpa", "nombre": "Pulpa corriente de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Carne De Res (Corte Pulpa Corriente)", "unidad_fuente": "1 Kg.", "slug": "res-pulpa", "nombre": "Pulpa corriente de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": "carne-de-res-pulpa"},
       {"titulo": "Carne De Res (Corte Cabeza De Lomo)", "unidad_fuente": "1 Kg.", "slug": "res-cabeza-de-lomo", "nombre": "Cabeza de lomo de res", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
       {"titulo": "Carne De Cerdo (Corte Chuleta)", "unidad_fuente": "1 Kg.", "slug": "cerdo-chuleta", "nombre": "Chuleta de cerdo", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
       {"titulo": "Carne De Cerdo (Corte Pierna)", "unidad_fuente": "1 Kg.", "slug": "cerdo-pierna", "nombre": "Pierna de cerdo", "categoria": "Carnes y huevos", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
-      {"titulo": "Arroz De Primera", "unidad_fuente": "1 Kg.", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Abarrotes", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": null},
+      {"titulo": "Arroz De Primera", "unidad_fuente": "1 Kg.", "slug": "arroz-de-primera", "nombre": "Arroz de primera", "categoria": "Abarrotes", "unidad": "kg", "venta": "kilo", "contenido": "1", "equivalente": "arroz-de-primera"},
       {"titulo": "Aceite Vegetal Envasado", "unidad_fuente": "900 c.c.", "slug": "aceite", "nombre": "Aceite vegetal", "categoria": "Abarrotes", "unidad": "l", "venta": "botella de 900 cc", "contenido": "0.9", "equivalente": null}
     ]
   },
   "bcb": {
-    "fuente": {"slug": "bcb", "nombre": "Banco Central de Bolivia", "url": "https://www.bcb.gob.bo/", "licencia": "Publicación oficial, sin licencia indicada", "atribucion": "Índice de precios al consumidor del INE, publicado por el Banco Central; historial de FAOSTAT (CC BY 4.0)"},
+    "fuente": {"slug": "bcb", "nombre": "Banco Central de Bolivia", "url": "https://www.bcb.gob.bo/", "licencia": "Publicación oficial; su sitio dice «Derechos Reservados»", "atribucion": "Índice de precios al consumidor del INE, publicado por el Banco Central; historial de FAOSTAT (CC BY 4.0)"},
     "indicadores": [
       {"slug": "ipc", "nombre": "índice de precios al consumidor del INE"}
     ]

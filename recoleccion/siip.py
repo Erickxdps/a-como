@@ -11,7 +11,7 @@ import time
 from datetime import date
 from decimal import Decimal
 
-from calidad.diarios import revisar_dias, revisar_meses
+from calidad.diarios import promedios_con_dias_malos, revisar_dias, revisar_meses
 
 from . import mercado
 from .catalogo import CATALOGO, nombres_de_ciudades
@@ -42,6 +42,8 @@ def leer_pagina(html, producto):
     if not titulo or " ".join(titulo.group(1).split()) != producto["titulo"]:
         raise ArchivoRaro(f"Se esperaba {producto['titulo']!r} y llego {titulo and titulo.group(1)!r}")
     tabla, mes_actual = _variable(html, "pivotData"), int(_variable(html, "maxMes"))
+    if not isinstance(tabla, dict):  # sin datos manda una lista vacia
+        raise ArchivoRaro(f"{producto['titulo']}: la pagina no trae precios")
     nombres, filas = nombres_de_ciudades("siip"), []
     for ciudad, unidades in tabla.items():
         if ciudad not in nombres:
@@ -56,6 +58,8 @@ def leer_pagina(html, producto):
             filas.append((producto["slug"], nombres[ciudad], periodo, fecha, precio))
     if not filas:
         raise ArchivoRaro(f"{producto['titulo']}: la pagina no trae precios")
+    if len({f[3].year for f in filas if f[2] == "dia"}) > 1:  # solo dice el mes una vez: no se sabria cual es cual
+        raise ArchivoRaro(f"{producto['titulo']}: trae dias de dos anios distintos")
     return filas
 
 
@@ -76,7 +80,8 @@ def traer(bajar=bajar, dormir=time.sleep):
 
 def revisar(meses, dias):
     malos = revisar_meses(meses)
-    return malos, revisar_dias(dias, {k: v for k, v in meses.items() if k not in malos})
+    apartados = revisar_dias(dias, {k: v for k, v in meses.items() if k not in malos})
+    return promedios_con_dias_malos(meses, apartados) | malos, apartados
 
 
 def guardar(rec, contenido, ultima):

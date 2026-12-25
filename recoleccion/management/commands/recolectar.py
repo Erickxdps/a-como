@@ -15,7 +15,10 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("fuentes", nargs="*", metavar="fuente", help=f"{', '.join(FUENTES)}. Sin ninguna, todas.")
-        parser.add_argument("--guardado", action="store_true", help="Usar lo que ya esta en datos/crudos, sin internet.")
+        parser.add_argument(
+            "--guardado", action="store_true",
+            help="Cargar datos/crudos, sin internet, en las fuentes que todavia no tienen nada (con --forzar, en todas).",
+        )
         parser.add_argument("--copia", action="store_true", help="Dejar el historial completo en datos/crudos.")
         parser.add_argument("--forzar", action="store_true", help="Revisar de nuevo aunque no haya cambios.")
 
@@ -25,6 +28,10 @@ class Command(BaseCommand):
         fallaron = []
         for slug in fuentes or FUENTES:
             modulo, archivo, traido = FUENTES[slug], CARPETA / f"{slug}.csv", []
+            # Lo guardado puede ser mas viejo que la base: cargarlo de nuevo desharia correcciones.
+            if guardado and not forzar and Recoleccion.objects.filter(fuente__slug=slug, estado="bien").exists():
+                self.stdout.write(f"{slug}: ya tiene datos, no se toca.")
+                continue
 
             def traer(modulo=modulo, archivo=archivo, traido=traido):
                 traido.append(archivo.read_bytes() if guardado else modulo.traer())

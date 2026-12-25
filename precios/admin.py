@@ -18,11 +18,11 @@ class SoloLectura(admin.ModelAdmin):
 
 @admin.register(models.Precio)
 class PrecioAdmin(SoloLectura):
-    list_display = ["serie", "mes", "precio_fuente", "precio_base", "estado", "motivo"]
+    list_display = ["serie", "mes", "precio_fuente", "precio_base", "producto_real", "estado", "motivo"]
     list_filter = ["estado", "motivo", "serie__ciudad", "serie__producto"]
     search_fields = ["serie__clave"]
     date_hierarchy = "mes"
-    list_select_related = ["serie"]
+    list_select_related = ["serie", "producto_real"]
 
 
 @admin.register(models.Recoleccion)

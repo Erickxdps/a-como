@@ -5,11 +5,11 @@ import pytest
 from django.db import IntegrityError, transaction
 
 from precios.models import CambioDeFuente, Precio, PrecioPublicado, Recoleccion, Serie
-from recoleccion import pma
+from recoleccion import constancia, pma
 from recoleccion.constancia import recolectar
 from recoleccion.descarga import AGENTE, NoSePudoBajar, bajar
 
-from .conftest import entra_pma, fila, meses
+from .conftest import archivo, entra_pma, fila, meses
 
 pytestmark = pytest.mark.django_db
 
@@ -59,9 +59,82 @@ def test_un_archivo_raro_se_rechaza_entero(con_precios, filas, motivo):
     assert Precio.objects.count() == 47, "lo guardado antes no se toca"
 
 
-def test_un_archivo_a_medias_no_reemplaza_a_uno_completo(con_precios):
-    rec = entra_pma(*[fila(m) for m in meses(2024)])
-    assert rec.estado == "fallo" and "la vez anterior trajo 47" in rec.mensaje
+def _con_precios(cuantas):
+    """Las primeras `cuantas` filas de las 47 que mete la prueba `con_precios`, con los mismos numeros."""
+    paz = [fila(m, precio=f"{14 + i * 0.1:.2f}") for i, m in enumerate(meses(2024, 24))]
+    oruro = [fila(m, "Oruro City", precio=f"{15 + i * 0.1:.2f}") for i, m in enumerate(meses(2024, 24)) if m != "2025-03"]
+    return (paz + oruro)[:cuantas]
+
+
+def test_un_archivo_cortado_se_rechaza(con_precios):
+    rec = entra_pma(*_con_precios(42))
+    assert rec.estado == "fallo" and "Trae 42 datos y ya hay 47" in rec.mensaje
+
+
+def test_lo_que_la_fuente_deja_de_mostrar_no_se_pierde(con_precios):
+    rec = entra_pma(*_con_precios(43))
+    assert (rec.estado, rec.leidos, rec.nuevos, rec.cambiados) == ("bien", 43, 0, 0)
+    assert Precio.objects.count() == 47 and len(pma.leer(pma.copia(b""))) == 47
+
+
+def test_lo_que_ya_no_viene_se_vuelve_a_revisar_con_lo_nuevo(db):
+    """Un precio suelto recien se nota cuando los meses siguientes vuelven a lo de antes."""
+    filas = [fila(m, precio="16" if m == "2025-01" else "10") for m in meses(2024, 16)]
+    entra_pma(*filas[:13])
+    assert Precio.objects.get(mes="2025-01-01").estado == "ok"
+    entra_pma(*filas[:12], *filas[13:])  # ya sin enero
+    assert Precio.objects.get(mes="2025-01-01").motivo == "salto_sin_explicacion"
+
+
+def test_si_falla_a_mitad_de_camino_no_queda_nada_a_medias(con_precios):
+    def guardar_y_fallar(rec, contenido, ultima):
+        pma.guardar(rec, contenido, ultima)
+        assert Precio.objects.count() == 48, "la fila nueva llego a entrar"
+        raise RuntimeError("se corto la luz")
+
+    rec = recolectar("pma", lambda: archivo(*_con_precios(47), fila("2026-01")), guardar_y_fallar)
+    assert rec.estado == "fallo" and "se corto la luz" in rec.mensaje
+    assert Precio.objects.count() == 47
+
+
+def test_las_reglas_son_las_decisiones_y_tambien_el_codigo():
+    assert {"catalogo.json", "decisiones.json", "fuente_original.csv", "revision.py", "diarios.py"} <= {
+        r.name for r in constancia.REGLAS
+    }
+
+
+def test_si_cambian_las_reglas_se_revisa_todo_aunque_la_fuente_siga_igual(db, monkeypatch, tmp_path):
+    reglas = tmp_path / "decisiones.json"
+    reglas.write_text("una")
+    monkeypatch.setattr(constancia, "REGLAS", [reglas])
+    assert [entra_pma(fila("2024-01")).estado for _ in range(2)] == ["bien", "sin_cambios"]
+    reglas.write_text("otra")
+    assert entra_pma(fila("2024-01")).estado == "bien"
+
+
+def test_un_mes_que_todavia_no_llego_se_rechaza(db):
+    assert entra_pma(fila("2027-01")).estado == "bien"
+    rec = entra_pma(fila("2027-01"), fila("2027-02"))
+    assert rec.estado == "fallo" and "2027-02" in rec.mensaje
+
+
+def test_un_producto_nuevo_se_guarda_pero_espera_al_catalogo(db):
+    rec = entra_pma(fila("2024-01"), fila("2024-01", producto="Coca leaves"), fila("2024-01", producto="Rice (white)"))
+    assert rec.estado == "bien" and rec.mensaje == "Productos que no estan en el catalogo: Coca leaves."
+    assert (Precio.objects.count(), PrecioPublicado.objects.count()) == (3, 1)
+
+
+def test_avisa_si_empieza_una_serie(con_precios):
+    assert con_precios.mensaje == "", "la primera vez todas son nuevas"
+    rec = entra_pma(*_con_precios(47), fila("2025-12", "Sucre", precio="16"))
+    assert rec.mensaje == "Series nuevas, hay que comprobar su unidad: Meat (chicken, whole)|KG|Retail|Sucre."
+
+
+def test_avisa_si_puede_que_la_fuente_haya_cambiado_una_unidad(con_precios):
+    rec = entra_pma(*_con_precios(47), fila("2026-01", precio="7.5"))  # como si ahora viniera por libra
+    assert rec.estado == "bien" and "cambiado la unidad de Meat (chicken, whole)|KG|Retail|La Paz City" in rec.mensaje
+    nuevo = Precio.objects.get(mes="2026-01-01")
+    assert (nuevo.estado, nuevo.motivo, nuevo.precio_base) == ("apartada", "cambio_de_nivel", None)
 
 
 def test_faltan_columnas(db):
@@ -114,6 +187,21 @@ def test_un_solo_precio_aunque_la_fuente_repita_el_producto(db):
     assert PrecioPublicado.objects.count() == 12
 
 
+def test_entre_dos_precios_se_queda_el_que_vino_bien_etiquetado(db):
+    """La papa de Santa Cruz esta dos veces: por 3 libras con la etiqueta «KG», y por libra bien puesta."""
+    papa = ("Santa Cruz City", "Potatoes (Irish, imilla)")
+    entra_pma(fila("2018-01", *papa, "KG", "6.35"), fila("2018-01", *papa, "Libra", "2.00"))
+    assert dict(Precio.objects.values_list("serie__unidad_fuente", "estado")) == {"KG": "convertida", "Libra": "ok"}
+    assert PrecioPublicado.objects.get().precio == Decimal("4.35")
+
+
+def test_se_publica_con_el_nombre_del_producto_que_es(db):
+    entra_pma(fila("2018-01", producto="Maize (yellow)", unidad="Pound", precio="3.69"))
+    assert Serie.objects.get().producto is None
+    mote = PrecioPublicado.objects.get()
+    assert (mote.producto.slug, mote.precio, mote.estado) == ("mote", Decimal("8.02"), "ok")
+
+
 # ---- bajar archivos ----
 
 def _cliente(respuestas):
@@ -153,8 +241,19 @@ def test_corta_un_archivo_enorme(monkeypatch):
         bajar("https://x.test/a", cliente=cliente)
 
 
-def test_no_baja_datos_de_un_sitio_desconocido(monkeypatch):
-    respuesta = b'{"result": {"resources": [{"url": "https://otro.test/wfp_food_prices_bol.csv"}]}}'
-    monkeypatch.setattr(pma, "bajar", lambda url: respuesta)
+def _hdx(sitio):
+    ficha = f'{{"result": {{"resources": [{{"url": "https://{sitio}/a/wfp_food_prices_bol.csv"}}]}}}}'.encode()
+    return lambda url: ficha if "package_show" in url else archivo(fila("2024-02"), fila("2024-01"))
+
+
+def test_no_baja_datos_de_un_sitio_desconocido():
     with pytest.raises(NoSePudoBajar, match="otro sitio"):
-        pma.traer()
+        pma.traer(_hdx("otro.test"))
+
+
+def test_de_lo_que_baja_se_queda_con_lo_que_usa():
+    assert pma.traer(_hdx("data.humdata.org")).decode().splitlines() == [
+        "date,market,commodity,unit,pricetype,currency,price",
+        '2024-01-15,La Paz City,"Meat (chicken, whole)",KG,Retail,BOB,14.5',
+        '2024-02-15,La Paz City,"Meat (chicken, whole)",KG,Retail,BOB,14.5',
+    ]

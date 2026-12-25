@@ -41,6 +41,19 @@ def test_guarda_los_meses_que_cuadran_y_nombra_los_que_no(historial):
     assert not ValorIndicador.objects.filter(fecha=date(2026, 2, 1)).exists()
 
 
+@pytest.mark.parametrize(("anual", "entra_"), [("5.20", True), ("4.80", True), ("5.21", False), ("4.79", False)])
+def test_se_acepta_solo_la_diferencia_del_redondeo(historial, anual, entra_):
+    entra(f"mes,ipc,variacion_anual\n2026-01,105,{anual}\n2026-02,101,1.00\n")
+    assert ValorIndicador.objects.filter(fecha=date(2026, 1, 1)).exists() is entra_
+
+
+def test_si_el_banco_corrige_un_mes_queda_contado(historial):
+    entra("mes,ipc,variacion_anual\n2026-01,105,5.00\n")
+    rec = entra("mes,ipc,variacion_anual\n2026-01,106,6.00\n2026-02,107,7.00\n")
+    assert (rec.nuevos, rec.cambiados) == (1, 1)
+    assert ValorIndicador.objects.get(fecha=date(2026, 1, 1)).valor == Decimal(106)
+
+
 def test_si_cambia_la_base_del_indice_no_se_inventa_una_caida(historial):
     """En 2018 el indice paso de 171 a 101 sin que los precios bajaran."""
     rec = entra("mes,ipc,variacion_anual\n2026-01,59,5.00\n")

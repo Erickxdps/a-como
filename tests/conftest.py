@@ -1,6 +1,12 @@
+from datetime import date
+from pathlib import Path
+
 import pytest
 from django.core.cache import cache
+from django.utils import timezone
 
+from calidad import revisar
+from calidad.informe import leer_csv
 from recoleccion import mercado, oap, pma, siip
 from recoleccion.constancia import recolectar
 
@@ -34,6 +40,23 @@ def entra_oap(filas, **opciones):
 
 def meses(anio, n=12):
     return [f"{anio + i // 12}-{i % 12 + 1:02}" for i in range(n)]
+
+
+@pytest.fixture(scope="session")
+def datos():
+    """El archivo del PMA como estaba en octubre de 2026: el de datos/crudos cambia cada vez que se recolecta."""
+    return leer_csv(Path(__file__).parent / "datos" / "pma-hasta-2026-10.csv.gz")
+
+
+@pytest.fixture(scope="session")
+def veredictos(datos):
+    return revisar(datos)
+
+
+@pytest.fixture(autouse=True)
+def _siempre_el_mismo_dia(monkeypatch):
+    """Una fecha futura se rechaza: sin esto, las pruebas cambiarian de resultado segun cuando se corran."""
+    monkeypatch.setattr(timezone, "localdate", lambda *a: date(2027, 1, 15))
 
 
 @pytest.fixture(autouse=True)

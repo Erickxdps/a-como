@@ -62,8 +62,8 @@ def guardar(rec, contenido, ultima):
     indicador, _ = Indicador.objects.update_or_create(
         slug=ficha["slug"], defaults={"nombre": ficha["nombre"], "fuente": rec.fuente}
     )
-    valores = dict(indicador.valores.values_list("fecha", "valor"))
-    aceptados, dudosos = {}, []
+    guardados = dict(indicador.valores.values_list("fecha", "valor"))
+    valores, aceptados, dudosos = dict(guardados), {}, []
     for f in hoja:
         rec.leidos += 1
         mes, valor = date.fromisoformat(f"{f['mes']}-01"), Decimal(f["ipc"])
@@ -75,8 +75,8 @@ def guardar(rec, contenido, ultima):
         aceptados[mes] = valores[mes] = valor
     if not aceptados:
         raise ArchivoRaro("Ningun mes cuadra con su variacion a 12 meses: puede haber cambiado la base del indice")
-    ya = set(indicador.valores.values_list("fecha", flat=True))
-    rec.nuevos = len(aceptados.keys() - ya)
+    rec.nuevos = len(aceptados.keys() - guardados.keys())
+    rec.cambiados = sum(guardados.get(mes, valor) != valor for mes, valor in aceptados.items())
     if dudosos:
         rec.mensaje = f"No cuadran con su variacion a 12 meses: {', '.join(dudosos)}"[:500]
     ValorIndicador.objects.bulk_create(
