@@ -7,6 +7,7 @@ aceite,cochabamba,dia,2026-12-23,20.0000
 aceite,cochabamba,dia,2026-12-24,20.0000
 aceite,cochabamba,dia,2026-12-28,21.0000
 aceite,cochabamba,dia,2026-12-29,21.0000
+aceite,cochabamba,dia,2026-12-30,21.0000
 aceite,el-alto,dia,2026-12-17,20.8800
 aceite,el-alto,dia,2026-12-18,20.5000
 aceite,el-alto,dia,2026-12-21,21.0000
@@ -15,6 +16,7 @@ aceite,el-alto,dia,2026-12-23,21.5000
 aceite,el-alto,dia,2026-12-24,21.5000
 aceite,el-alto,dia,2026-12-28,21.5000
 aceite,el-alto,dia,2026-12-29,21.0000
+aceite,el-alto,dia,2026-12-30,21.0000
 aceite,santa-cruz,dia,2026-12-17,20.0000
 aceite,santa-cruz,dia,2026-12-18,20.5000
 aceite,santa-cruz,dia,2026-12-21,20.5000
@@ -23,6 +25,7 @@ aceite,santa-cruz,dia,2026-12-23,21.0000
 aceite,santa-cruz,dia,2026-12-24,21.0000
 aceite,santa-cruz,dia,2026-12-28,21.0000
 aceite,santa-cruz,dia,2026-12-29,21.6700
+aceite,santa-cruz,dia,2026-12-30,21.8300
 arroz-de-primera,cochabamba,dia,2026-12-17,14.6700
 arroz-de-primera,cochabamba,dia,2026-12-18,14.6700
 arroz-de-primera,cochabamba,dia,2026-12-21,14.6700
@@ -31,6 +34,7 @@ arroz-de-primera,cochabamba,dia,2026-12-23,14.6700
 arroz-de-primera,cochabamba,dia,2026-12-24,14.6700
 arroz-de-primera,cochabamba,dia,2026-12-28,14.6700
 arroz-de-primera,cochabamba,dia,2026-12-29,14.6700
+arroz-de-primera,cochabamba,dia,2026-12-30,14.6700
 arroz-de-primera,el-alto,dia,2026-12-17,14.3000
 arroz-de-primera,el-alto,dia,2026-12-18,14.3000
 arroz-de-primera,el-alto,dia,2026-12-21,14.3000
@@ -39,6 +43,7 @@ arroz-de-primera,el-alto,dia,2026-12-23,14.3000
 arroz-de-primera,el-alto,dia,2026-12-24,14.3000
 arroz-de-primera,el-alto,dia,2026-12-28,14.3000
 arroz-de-primera,el-alto,dia,2026-12-29,14.3000
+arroz-de-primera,el-alto,dia,2026-12-30,14.3000
 arroz-de-primera,santa-cruz,dia,2026-12-17,12.5000
 arroz-de-primera,santa-cruz,dia,2026-12-18,13.0000
 arroz-de-primera,santa-cruz,dia,2026-12-21,13.0000
@@ -47,6 +52,7 @@ arroz-de-primera,santa-cruz,dia,2026-12-23,13.5000
 arroz-de-primera,santa-cruz,dia,2026-12-24,13.5000
 arroz-de-primera,santa-cruz,dia,2026-12-28,13.5000
 arroz-de-primera,santa-cruz,dia,2026-12-29,13.5000
+arroz-de-primera,santa-cruz,dia,2026-12-30,13.5000
 arveja,cochabamba,dia,2026-12-17,22.5000
 arveja,cochabamba,dia,2026-12-18,27.5000
 arveja,cochabamba,dia,2026-12-21,24.5000
@@ -55,6 +61,7 @@ arveja,cochabamba,dia,2026-12-23,21.0000
 arveja,cochabamba,dia,2026-12-24,25.0000
 arveja,cochabamba,dia,2026-12-28,27.5000
 arveja,cochabamba,dia,2026-12-29,25.0000
+arveja,cochabamba,dia,2026-12-30,28.0000
 arveja,el-alto,dia,2026-12-17,28.8000
 arveja,el-alto,dia,2026-12-18,31.2000
 arveja,el-alto,dia,2026-12-21,28.8000
@@ -63,6 +70,7 @@ arveja,el-alto,dia,2026-12-23,28.8000
 arveja,el-alto,dia,2026-12-24,30.0000
 arveja,el-alto,dia,2026-12-28,26.4000
 arveja,el-alto,dia,2026-12-29,28.8000
+arveja,el-alto,dia,2026-12-30,28.8000
 arveja,santa-cruz,dia,2026-12-17,38.0000
 arveja,santa-cruz,dia,2026-12-18,38.0000
 arveja,santa-cruz,dia,2026-12-21,33.0000
@@ -71,6 +79,7 @@ arveja,santa-cruz,dia,2026-12-23,35.3400
 arveja,santa-cruz,dia,2026-12-24,35.3400
 arveja,santa-cruz,dia,2026-12-28,38.0000
 arveja,santa-cruz,dia,2026-12-29,38.0000
+arveja,santa-cruz,dia,2026-12-30,35.3400
 banana,cochabamba,dia,2026-12-17,13.0000
 banana,cochabamba,dia,2026-12-18,13.0000
 banana,cochabamba,dia,2026-12-21,13.0000
@@ -79,6 +88,7 @@ banana,cochabamba,dia,2026-12-23,13.6700
 banana,cochabamba,dia,2026-12-24,13.0000
 banana,cochabamba,dia,2026-12-28,12.0000
 banana,cochabamba,dia,2026-12-29,11.0000
+banana,cochabamba,dia,2026-12-30,11.0000
 banana,el-alto,dia,2026-12-17,12.3300
 banana,el-alto,dia,2026-12-18,13.5000
 banana,el-alto,dia,2026-12-21,13.0000
@@ -87,6 +97,7 @@ banana,el-alto,dia,2026-12-23,12.0000
 banana,el-alto,dia,2026-12-24,11.0000
 banana,el-alto,dia,2026-12-28,12.0000
 banana,el-alto,dia,2026-12-29,12.3300
+banana,el-alto,dia,2026-12-30,12.3300
 banana,santa-cruz,dia,2026-12-17,14.5800
 banana,santa-cruz,dia,2026-12-18,14.5800
 banana,santa-cruz,dia,2026-12-21,12.5000
@@ -95,6 +106,7 @@ banana,santa-cruz,dia,2026-12-23,14.5800
 banana,santa-cruz,dia,2026-12-24,14.5800
 banana,santa-cruz,dia,2026-12-28,13.1900
 banana,santa-cruz,dia,2026-12-29,13.1900
+banana,santa-cruz,dia,2026-12-30,12.5000
 cebolla,cochabamba,dia,2026-12-17,23.0000
 cebolla,cochabamba,dia,2026-12-18,23.0000
 cebolla,cochabamba,dia,2026-12-21,23.5000
@@ -103,6 +115,7 @@ cebolla,cochabamba,dia,2026-12-23,25.0000
 cebolla,cochabamba,dia,2026-12-24,24.0000
 cebolla,cochabamba,dia,2026-12-28,24.5000
 cebolla,cochabamba,dia,2026-12-29,22.0000
+cebolla,cochabamba,dia,2026-12-30,25.0000
 cebolla,el-alto,dia,2026-12-17,21.0000
 cebolla,el-alto,dia,2026-12-18,20.4000
 cebolla,el-alto,dia,2026-12-21,21.6000
@@ -111,6 +124,7 @@ cebolla,el-alto,dia,2026-12-23,21.6000
 cebolla,el-alto,dia,2026-12-24,21.6000
 cebolla,el-alto,dia,2026-12-28,21.0000
 cebolla,el-alto,dia,2026-12-29,20.4000
+cebolla,el-alto,dia,2026-12-30,21.0000
 cebolla,santa-cruz,dia,2026-12-17,23.0000
 cebolla,santa-cruz,dia,2026-12-18,23.0000
 cebolla,santa-cruz,dia,2026-12-21,23.0000
@@ -119,6 +133,7 @@ cebolla,santa-cruz,dia,2026-12-23,23.0000
 cebolla,santa-cruz,dia,2026-12-24,23.0000
 cebolla,santa-cruz,dia,2026-12-28,21.0000
 cebolla,santa-cruz,dia,2026-12-29,21.0000
+cebolla,santa-cruz,dia,2026-12-30,20.0000
 cerdo-chuleta,cochabamba,dia,2026-12-17,40.0000
 cerdo-chuleta,cochabamba,dia,2026-12-18,40.0000
 cerdo-chuleta,cochabamba,dia,2026-12-21,42.5000
@@ -127,6 +142,7 @@ cerdo-chuleta,cochabamba,dia,2026-12-23,44.0000
 cerdo-chuleta,cochabamba,dia,2026-12-24,47.6700
 cerdo-chuleta,cochabamba,dia,2026-12-28,46.5000
 cerdo-chuleta,cochabamba,dia,2026-12-29,46.5000
+cerdo-chuleta,cochabamba,dia,2026-12-30,51.0000
 cerdo-chuleta,el-alto,dia,2026-12-17,43.3300
 cerdo-chuleta,el-alto,dia,2026-12-18,46.5000
 cerdo-chuleta,el-alto,dia,2026-12-21,47.0000
@@ -135,6 +151,7 @@ cerdo-chuleta,el-alto,dia,2026-12-23,46.0000
 cerdo-chuleta,el-alto,dia,2026-12-24,45.5000
 cerdo-chuleta,el-alto,dia,2026-12-28,49.0000
 cerdo-chuleta,el-alto,dia,2026-12-29,49.0000
+cerdo-chuleta,el-alto,dia,2026-12-30,49.0000
 cerdo-chuleta,santa-cruz,dia,2026-12-17,40.0000
 cerdo-chuleta,santa-cruz,dia,2026-12-18,39.5000
 cerdo-chuleta,santa-cruz,dia,2026-12-21,40.0000
@@ -143,6 +160,7 @@ cerdo-chuleta,santa-cruz,dia,2026-12-23,40.0000
 cerdo-chuleta,santa-cruz,dia,2026-12-24,41.0000
 cerdo-chuleta,santa-cruz,dia,2026-12-28,40.0000
 cerdo-chuleta,santa-cruz,dia,2026-12-29,40.0000
+cerdo-chuleta,santa-cruz,dia,2026-12-30,40.0000
 cerdo-pierna,cochabamba,dia,2026-12-17,35.5000
 cerdo-pierna,cochabamba,dia,2026-12-18,35.0000
 cerdo-pierna,cochabamba,dia,2026-12-21,38.0000
@@ -151,6 +169,7 @@ cerdo-pierna,cochabamba,dia,2026-12-23,39.0000
 cerdo-pierna,cochabamba,dia,2026-12-24,44.5000
 cerdo-pierna,cochabamba,dia,2026-12-28,41.0000
 cerdo-pierna,cochabamba,dia,2026-12-29,40.0000
+cerdo-pierna,cochabamba,dia,2026-12-30,45.0000
 cerdo-pierna,el-alto,dia,2026-12-17,37.5000
 cerdo-pierna,el-alto,dia,2026-12-18,37.5000
 cerdo-pierna,el-alto,dia,2026-12-21,40.5000
@@ -159,6 +178,7 @@ cerdo-pierna,el-alto,dia,2026-12-23,42.5000
 cerdo-pierna,el-alto,dia,2026-12-24,42.0000
 cerdo-pierna,el-alto,dia,2026-12-28,43.0000
 cerdo-pierna,el-alto,dia,2026-12-29,42.5000
+cerdo-pierna,el-alto,dia,2026-12-30,43.5000
 cerdo-pierna,santa-cruz,dia,2026-12-17,32.0000
 cerdo-pierna,santa-cruz,dia,2026-12-18,32.5000
 cerdo-pierna,santa-cruz,dia,2026-12-21,35.0000
@@ -167,6 +187,7 @@ cerdo-pierna,santa-cruz,dia,2026-12-23,35.0000
 cerdo-pierna,santa-cruz,dia,2026-12-24,36.0000
 cerdo-pierna,santa-cruz,dia,2026-12-28,36.0000
 cerdo-pierna,santa-cruz,dia,2026-12-29,36.0000
+cerdo-pierna,santa-cruz,dia,2026-12-30,36.0000
 haba,cochabamba,dia,2026-12-17,13.0000
 haba,cochabamba,dia,2026-12-18,13.0000
 haba,cochabamba,dia,2026-12-21,11.5000
@@ -175,6 +196,7 @@ haba,cochabamba,dia,2026-12-23,11.0000
 haba,cochabamba,dia,2026-12-24,13.5000
 haba,cochabamba,dia,2026-12-28,13.0000
 haba,cochabamba,dia,2026-12-29,13.5000
+haba,cochabamba,dia,2026-12-30,13.0000
 haba,el-alto,dia,2026-12-17,17.4000
 haba,el-alto,dia,2026-12-18,18.0000
 haba,el-alto,dia,2026-12-21,19.8000
@@ -183,6 +205,7 @@ haba,el-alto,dia,2026-12-23,19.2000
 haba,el-alto,dia,2026-12-24,18.6000
 haba,el-alto,dia,2026-12-28,20.4000
 haba,el-alto,dia,2026-12-29,18.0000
+haba,el-alto,dia,2026-12-30,18.0000
 haba,santa-cruz,dia,2026-12-17,20.0000
 haba,santa-cruz,dia,2026-12-18,19.0000
 haba,santa-cruz,dia,2026-12-21,22.0000
@@ -191,6 +214,7 @@ haba,santa-cruz,dia,2026-12-23,22.0000
 haba,santa-cruz,dia,2026-12-24,22.0000
 haba,santa-cruz,dia,2026-12-28,22.0000
 haba,santa-cruz,dia,2026-12-29,22.0000
+haba,santa-cruz,dia,2026-12-30,20.0000
 huevo,cochabamba,dia,2026-12-17,25.5000
 huevo,cochabamba,dia,2026-12-18,26.0000
 huevo,cochabamba,dia,2026-12-21,26.0000
@@ -199,6 +223,7 @@ huevo,cochabamba,dia,2026-12-23,26.5000
 huevo,cochabamba,dia,2026-12-24,26.5000
 huevo,cochabamba,dia,2026-12-28,28.0000
 huevo,cochabamba,dia,2026-12-29,28.0000
+huevo,cochabamba,dia,2026-12-30,28.0000
 huevo,el-alto,dia,2026-12-17,28.0000
 huevo,el-alto,dia,2026-12-18,28.0000
 huevo,el-alto,dia,2026-12-21,28.0000
@@ -207,6 +232,7 @@ huevo,el-alto,dia,2026-12-23,27.5000
 huevo,el-alto,dia,2026-12-24,27.5000
 huevo,el-alto,dia,2026-12-28,27.5000
 huevo,el-alto,dia,2026-12-29,27.5000
+huevo,el-alto,dia,2026-12-30,25.0000
 huevo,santa-cruz,dia,2026-12-17,26.0000
 huevo,santa-cruz,dia,2026-12-18,26.0000
 huevo,santa-cruz,dia,2026-12-21,26.0000
@@ -215,6 +241,7 @@ huevo,santa-cruz,dia,2026-12-23,26.0000
 huevo,santa-cruz,dia,2026-12-24,26.0000
 huevo,santa-cruz,dia,2026-12-28,26.0000
 huevo,santa-cruz,dia,2026-12-29,26.0000
+huevo,santa-cruz,dia,2026-12-30,25.5000
 limon,cochabamba,dia,2026-12-17,9.0000
 limon,cochabamba,dia,2026-12-18,9.0000
 limon,cochabamba,dia,2026-12-21,9.0000
@@ -223,6 +250,7 @@ limon,cochabamba,dia,2026-12-23,10.0000
 limon,cochabamba,dia,2026-12-24,9.5000
 limon,cochabamba,dia,2026-12-28,9.5000
 limon,cochabamba,dia,2026-12-29,10.0000
+limon,cochabamba,dia,2026-12-30,10.0000
 limon,el-alto,dia,2026-12-17,9.0000
 limon,el-alto,dia,2026-12-18,9.0000
 limon,el-alto,dia,2026-12-21,8.5000
@@ -231,6 +259,7 @@ limon,el-alto,dia,2026-12-23,8.5000
 limon,el-alto,dia,2026-12-24,9.0000
 limon,el-alto,dia,2026-12-28,9.5000
 limon,el-alto,dia,2026-12-29,9.5000
+limon,el-alto,dia,2026-12-30,9.0000
 limon,santa-cruz,dia,2026-12-17,6.3300
 limon,santa-cruz,dia,2026-12-18,6.3300
 limon,santa-cruz,dia,2026-12-21,5.5000
@@ -239,6 +268,7 @@ limon,santa-cruz,dia,2026-12-23,6.0000
 limon,santa-cruz,dia,2026-12-24,8.0000
 limon,santa-cruz,dia,2026-12-28,6.6700
 limon,santa-cruz,dia,2026-12-29,6.6700
+limon,santa-cruz,dia,2026-12-30,6.3300
 papa-huaycha,cochabamba,dia,2026-12-17,95.0000
 papa-huaycha,cochabamba,dia,2026-12-18,95.0000
 papa-huaycha,cochabamba,dia,2026-12-21,97.5000
@@ -247,6 +277,7 @@ papa-huaycha,cochabamba,dia,2026-12-23,100.0000
 papa-huaycha,cochabamba,dia,2026-12-24,102.5000
 papa-huaycha,cochabamba,dia,2026-12-28,105.0000
 papa-huaycha,cochabamba,dia,2026-12-29,106.0000
+papa-huaycha,cochabamba,dia,2026-12-30,106.0000
 papa-huaycha,el-alto,dia,2026-12-17,110.0000
 papa-huaycha,el-alto,dia,2026-12-18,110.0000
 papa-huaycha,el-alto,dia,2026-12-21,110.0000
@@ -255,6 +286,7 @@ papa-huaycha,el-alto,dia,2026-12-23,110.0000
 papa-huaycha,el-alto,dia,2026-12-24,105.0000
 papa-huaycha,el-alto,dia,2026-12-28,115.0000
 papa-huaycha,el-alto,dia,2026-12-29,110.0000
+papa-huaycha,el-alto,dia,2026-12-30,110.0000
 papa-huaycha,santa-cruz,dia,2026-12-17,116.6700
 papa-huaycha,santa-cruz,dia,2026-12-18,108.3300
 papa-huaycha,santa-cruz,dia,2026-12-21,108.3300
@@ -263,6 +295,7 @@ papa-huaycha,santa-cruz,dia,2026-12-23,95.8300
 papa-huaycha,santa-cruz,dia,2026-12-24,95.8300
 papa-huaycha,santa-cruz,dia,2026-12-28,95.8300
 papa-huaycha,santa-cruz,dia,2026-12-29,95.8300
+papa-huaycha,santa-cruz,dia,2026-12-30,104.1700
 pollo,cochabamba,dia,2026-12-17,23.6300
 pollo,cochabamba,dia,2026-12-18,24.0000
 pollo,cochabamba,dia,2026-12-21,24.0000
@@ -271,6 +304,7 @@ pollo,cochabamba,dia,2026-12-23,23.0000
 pollo,cochabamba,dia,2026-12-24,22.6300
 pollo,cochabamba,dia,2026-12-28,23.7500
 pollo,cochabamba,dia,2026-12-29,22.8800
+pollo,cochabamba,dia,2026-12-30,23.0000
 pollo,el-alto,dia,2026-12-17,24.0000
 pollo,el-alto,dia,2026-12-18,23.5000
 pollo,el-alto,dia,2026-12-21,24.0000
@@ -279,6 +313,7 @@ pollo,el-alto,dia,2026-12-23,23.5000
 pollo,el-alto,dia,2026-12-24,23.3800
 pollo,el-alto,dia,2026-12-28,23.0000
 pollo,el-alto,dia,2026-12-29,22.5000
+pollo,el-alto,dia,2026-12-30,22.8800
 pollo,santa-cruz,dia,2026-12-17,22.5000
 pollo,santa-cruz,dia,2026-12-18,23.0000
 pollo,santa-cruz,dia,2026-12-21,23.0000
@@ -287,6 +322,7 @@ pollo,santa-cruz,dia,2026-12-23,21.5000
 pollo,santa-cruz,dia,2026-12-24,21.5000
 pollo,santa-cruz,dia,2026-12-28,21.2500
 pollo,santa-cruz,dia,2026-12-29,20.5000
+pollo,santa-cruz,dia,2026-12-30,20.5000
 res-cabeza-de-lomo,cochabamba,dia,2026-12-17,82.0000
 res-cabeza-de-lomo,cochabamba,dia,2026-12-18,83.0000
 res-cabeza-de-lomo,cochabamba,dia,2026-12-21,83.0000
@@ -295,6 +331,7 @@ res-cabeza-de-lomo,cochabamba,dia,2026-12-23,84.0000
 res-cabeza-de-lomo,cochabamba,dia,2026-12-24,84.5000
 res-cabeza-de-lomo,cochabamba,dia,2026-12-28,84.0000
 res-cabeza-de-lomo,cochabamba,dia,2026-12-29,84.0000
+res-cabeza-de-lomo,cochabamba,dia,2026-12-30,84.0000
 res-cabeza-de-lomo,el-alto,dia,2026-12-17,87.0000
 res-cabeza-de-lomo,el-alto,dia,2026-12-18,86.0000
 res-cabeza-de-lomo,el-alto,dia,2026-12-21,87.0000
@@ -303,6 +340,7 @@ res-cabeza-de-lomo,el-alto,dia,2026-12-23,87.0000
 res-cabeza-de-lomo,el-alto,dia,2026-12-24,86.0000
 res-cabeza-de-lomo,el-alto,dia,2026-12-28,87.0000
 res-cabeza-de-lomo,el-alto,dia,2026-12-29,87.0000
+res-cabeza-de-lomo,el-alto,dia,2026-12-30,85.0000
 res-cabeza-de-lomo,santa-cruz,dia,2026-12-17,83.5000
 res-cabeza-de-lomo,santa-cruz,dia,2026-12-18,84.0000
 res-cabeza-de-lomo,santa-cruz,dia,2026-12-21,84.0000
@@ -311,6 +349,7 @@ res-cabeza-de-lomo,santa-cruz,dia,2026-12-23,85.0000
 res-cabeza-de-lomo,santa-cruz,dia,2026-12-24,85.0000
 res-cabeza-de-lomo,santa-cruz,dia,2026-12-28,84.0000
 res-cabeza-de-lomo,santa-cruz,dia,2026-12-29,85.0000
+res-cabeza-de-lomo,santa-cruz,dia,2026-12-30,85.0000
 res-chuleta,cochabamba,dia,2026-12-17,59.0000
 res-chuleta,cochabamba,dia,2026-12-18,59.0000
 res-chuleta,cochabamba,dia,2026-12-21,59.0000
@@ -319,6 +358,7 @@ res-chuleta,cochabamba,dia,2026-12-23,60.0000
 res-chuleta,cochabamba,dia,2026-12-24,60.0000
 res-chuleta,cochabamba,dia,2026-12-28,61.0000
 res-chuleta,cochabamba,dia,2026-12-29,61.0000
+res-chuleta,cochabamba,dia,2026-12-30,61.0000
 res-chuleta,el-alto,dia,2026-12-17,61.0000
 res-chuleta,el-alto,dia,2026-12-18,61.0000
 res-chuleta,el-alto,dia,2026-12-21,66.5000
@@ -327,6 +367,7 @@ res-chuleta,el-alto,dia,2026-12-23,65.0000
 res-chuleta,el-alto,dia,2026-12-24,64.0000
 res-chuleta,el-alto,dia,2026-12-28,64.5000
 res-chuleta,el-alto,dia,2026-12-29,64.5000
+res-chuleta,el-alto,dia,2026-12-30,65.0000
 res-chuleta,santa-cruz,dia,2026-12-17,67.0000
 res-chuleta,santa-cruz,dia,2026-12-18,67.0000
 res-chuleta,santa-cruz,dia,2026-12-21,67.0000
@@ -335,6 +376,7 @@ res-chuleta,santa-cruz,dia,2026-12-23,66.0000
 res-chuleta,santa-cruz,dia,2026-12-24,66.5000
 res-chuleta,santa-cruz,dia,2026-12-28,66.0000
 res-chuleta,santa-cruz,dia,2026-12-29,68.0000
+res-chuleta,santa-cruz,dia,2026-12-30,72.5000
 res-molida-corriente,cochabamba,dia,2026-12-17,56.0000
 res-molida-corriente,cochabamba,dia,2026-12-18,57.0000
 res-molida-corriente,cochabamba,dia,2026-12-21,58.0000
@@ -343,6 +385,7 @@ res-molida-corriente,cochabamba,dia,2026-12-23,57.0000
 res-molida-corriente,cochabamba,dia,2026-12-24,58.0000
 res-molida-corriente,cochabamba,dia,2026-12-28,57.0000
 res-molida-corriente,cochabamba,dia,2026-12-29,57.0000
+res-molida-corriente,cochabamba,dia,2026-12-30,57.0000
 res-molida-corriente,el-alto,dia,2026-12-17,59.0000
 res-molida-corriente,el-alto,dia,2026-12-18,59.0000
 res-molida-corriente,el-alto,dia,2026-12-21,60.0000
@@ -351,6 +394,7 @@ res-molida-corriente,el-alto,dia,2026-12-23,60.0000
 res-molida-corriente,el-alto,dia,2026-12-24,60.0000
 res-molida-corriente,el-alto,dia,2026-12-28,60.0000
 res-molida-corriente,el-alto,dia,2026-12-29,60.0000
+res-molida-corriente,el-alto,dia,2026-12-30,60.0000
 res-molida-corriente,santa-cruz,dia,2026-12-17,58.0000
 res-molida-corriente,santa-cruz,dia,2026-12-18,58.0000
 res-molida-corriente,santa-cruz,dia,2026-12-21,57.0000
@@ -359,6 +403,7 @@ res-molida-corriente,santa-cruz,dia,2026-12-23,57.0000
 res-molida-corriente,santa-cruz,dia,2026-12-24,57.0000
 res-molida-corriente,santa-cruz,dia,2026-12-28,57.0000
 res-molida-corriente,santa-cruz,dia,2026-12-29,57.5000
+res-molida-corriente,santa-cruz,dia,2026-12-30,57.0000
 res-molida-especial,cochabamba,dia,2026-12-17,68.0000
 res-molida-especial,cochabamba,dia,2026-12-18,68.0000
 res-molida-especial,cochabamba,dia,2026-12-21,68.0000
@@ -367,6 +412,7 @@ res-molida-especial,cochabamba,dia,2026-12-23,66.0000
 res-molida-especial,cochabamba,dia,2026-12-24,67.0000
 res-molida-especial,cochabamba,dia,2026-12-28,68.0000
 res-molida-especial,cochabamba,dia,2026-12-29,68.0000
+res-molida-especial,cochabamba,dia,2026-12-30,67.0000
 res-molida-especial,el-alto,dia,2026-12-17,69.0000
 res-molida-especial,el-alto,dia,2026-12-18,69.0000
 res-molida-especial,el-alto,dia,2026-12-21,69.0000
@@ -375,6 +421,7 @@ res-molida-especial,el-alto,dia,2026-12-23,69.0000
 res-molida-especial,el-alto,dia,2026-12-24,70.0000
 res-molida-especial,el-alto,dia,2026-12-28,70.0000
 res-molida-especial,el-alto,dia,2026-12-29,70.0000
+res-molida-especial,el-alto,dia,2026-12-30,69.0000
 res-molida-especial,santa-cruz,dia,2026-12-17,64.5000
 res-molida-especial,santa-cruz,dia,2026-12-18,64.0000
 res-molida-especial,santa-cruz,dia,2026-12-21,64.5000
@@ -383,6 +430,7 @@ res-molida-especial,santa-cruz,dia,2026-12-23,64.5000
 res-molida-especial,santa-cruz,dia,2026-12-24,65.0000
 res-molida-especial,santa-cruz,dia,2026-12-28,65.0000
 res-molida-especial,santa-cruz,dia,2026-12-29,67.0000
+res-molida-especial,santa-cruz,dia,2026-12-30,66.5000
 res-pulpa,cochabamba,dia,2026-12-17,72.0000
 res-pulpa,cochabamba,dia,2026-12-18,72.0000
 res-pulpa,cochabamba,dia,2026-12-21,74.0000
@@ -391,6 +439,7 @@ res-pulpa,cochabamba,dia,2026-12-23,75.0000
 res-pulpa,cochabamba,dia,2026-12-24,75.0000
 res-pulpa,cochabamba,dia,2026-12-28,73.0000
 res-pulpa,cochabamba,dia,2026-12-29,73.0000
+res-pulpa,cochabamba,dia,2026-12-30,76.0000
 res-pulpa,el-alto,dia,2026-12-17,78.0000
 res-pulpa,el-alto,dia,2026-12-18,79.0000
 res-pulpa,el-alto,dia,2026-12-21,79.0000
@@ -399,6 +448,7 @@ res-pulpa,el-alto,dia,2026-12-23,77.0000
 res-pulpa,el-alto,dia,2026-12-24,77.0000
 res-pulpa,el-alto,dia,2026-12-28,77.0000
 res-pulpa,el-alto,dia,2026-12-29,78.0000
+res-pulpa,el-alto,dia,2026-12-30,77.0000
 res-pulpa,santa-cruz,dia,2026-12-17,77.0000
 res-pulpa,santa-cruz,dia,2026-12-18,76.5000
 res-pulpa,santa-cruz,dia,2026-12-21,77.0000
@@ -407,6 +457,7 @@ res-pulpa,santa-cruz,dia,2026-12-23,77.0000
 res-pulpa,santa-cruz,dia,2026-12-24,77.0000
 res-pulpa,santa-cruz,dia,2026-12-28,76.0000
 res-pulpa,santa-cruz,dia,2026-12-29,76.0000
+res-pulpa,santa-cruz,dia,2026-12-30,76.0000
 tomate,cochabamba,dia,2026-12-17,3.0000
 tomate,cochabamba,dia,2026-12-18,3.0000
 tomate,cochabamba,dia,2026-12-21,2.8300
@@ -415,6 +466,7 @@ tomate,cochabamba,dia,2026-12-23,2.5000
 tomate,cochabamba,dia,2026-12-24,2.4200
 tomate,cochabamba,dia,2026-12-28,2.2500
 tomate,cochabamba,dia,2026-12-29,2.1700
+tomate,cochabamba,dia,2026-12-30,2.1700
 tomate,el-alto,dia,2026-12-17,3.4400
 tomate,el-alto,dia,2026-12-18,3.1700
 tomate,el-alto,dia,2026-12-21,3.1700
@@ -423,6 +475,7 @@ tomate,el-alto,dia,2026-12-23,3.1700
 tomate,el-alto,dia,2026-12-24,3.1700
 tomate,el-alto,dia,2026-12-28,2.9400
 tomate,el-alto,dia,2026-12-29,3.0000
+tomate,el-alto,dia,2026-12-30,2.5000
 tomate,santa-cruz,dia,2026-12-17,3.1800
 tomate,santa-cruz,dia,2026-12-18,3.4900
 tomate,santa-cruz,dia,2026-12-21,2.7300
@@ -431,6 +484,7 @@ tomate,santa-cruz,dia,2026-12-23,2.7300
 tomate,santa-cruz,dia,2026-12-24,2.7300
 tomate,santa-cruz,dia,2026-12-28,2.2700
 tomate,santa-cruz,dia,2026-12-29,2.0500
+tomate,santa-cruz,dia,2026-12-30,2.2700
 zanahoria,cochabamba,dia,2026-12-17,22.9429
 zanahoria,cochabamba,dia,2026-12-18,22.9429
 zanahoria,cochabamba,dia,2026-12-21,22.9429
@@ -439,6 +493,7 @@ zanahoria,cochabamba,dia,2026-12-23,21.9632
 zanahoria,cochabamba,dia,2026-12-24,23.6233
 zanahoria,cochabamba,dia,2026-12-28,27.4335
 zanahoria,cochabamba,dia,2026-12-29,27.4335
+zanahoria,cochabamba,dia,2026-12-30,28.9304
 zanahoria,el-alto,dia,2026-12-17,24.8480
 zanahoria,el-alto,dia,2026-12-18,26.0455
 zanahoria,el-alto,dia,2026-12-21,24.8480
@@ -447,6 +502,7 @@ zanahoria,el-alto,dia,2026-12-23,24.8480
 zanahoria,el-alto,dia,2026-12-24,24.8480
 zanahoria,el-alto,dia,2026-12-28,27.2158
 zanahoria,el-alto,dia,2026-12-29,29.5836
+zanahoria,el-alto,dia,2026-12-30,30.7539
 zanahoria,santa-cruz,dia,2026-12-17,29.9374
 zanahoria,santa-cruz,dia,2026-12-18,29.9374
 zanahoria,santa-cruz,dia,2026-12-21,21.9632
@@ -455,3 +511,4 @@ zanahoria,santa-cruz,dia,2026-12-23,26.9437
 zanahoria,santa-cruz,dia,2026-12-24,37.9116
 zanahoria,santa-cruz,dia,2026-12-28,37.9116
 zanahoria,santa-cruz,dia,2026-12-29,37.9116
+zanahoria,santa-cruz,dia,2026-12-30,35.2717
